@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Linkra.Application.Common.Interfaces;
 using Linkra.Infrastructure.Security;
 
+
 namespace Linkra.Infrastructure;
 
 public static class DependencyInjection   //Extension method yazabilmek için sınıfın static olması gerekir. Sınıf adının bir önemi yok, CA projelerinde bu ad gelenek haline geldi.
@@ -21,6 +22,7 @@ Dönüş tipi IServiceCollection: Aynı nesneyi geri veriyor. Böylece istersen 
 
         services.AddDbContext<LinkraDbContext>(options => options.UseNpgsql(connectionString)); //OTS'deki satırın aynısı. Sadece UseSqlServer yerine UseNpgsql var. DbContext'i Scoped olarak kaydeder (profilindeki DI ömürleri notu)
 
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddSingleton<IPasswordHasher, Argon2PasswordHasher>();
         
         return services; //Zincirleme için aynı nesneyi geri verir.

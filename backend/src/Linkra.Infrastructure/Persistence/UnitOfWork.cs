@@ -1,0 +1,23 @@
+using Linkra.Application.Common.Interfaces;
+using Linkra.Domain.Entities;
+using Linkra.Infrastructure.Persistence.Repositories;
+
+namespace Linkra.Infrastructure.Persistence;
+
+public class UnitOfWork : IUnitOfWork
+{
+    private readonly LinkraDbContext dbContext;
+    private IGenericRepository<User>? userRepository;
+
+    public UnitOfWork(LinkraDbContext dbContext)
+    {
+        this.dbContext = dbContext;
+    }
+
+    public IGenericRepository<User> UserRepository => userRepository ??= new GenericRepository<User>(dbContext);
+//??= şu demek: "alan boşsa oluştur ve ata, doluysa var olanı döndür."
+    public async Task Complete(CancellationToken cancellationToken = default)
+    {
+        await dbContext.SaveChangesAsync(cancellationToken);
+    }
+}
