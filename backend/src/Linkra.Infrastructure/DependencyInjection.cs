@@ -2,6 +2,8 @@ using Linkra.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Linkra.Application.Common.Interfaces;
+using Linkra.Infrastructure.Security;
 
 namespace Linkra.Infrastructure;
 
@@ -19,6 +21,8 @@ Dönüş tipi IServiceCollection: Aynı nesneyi geri veriyor. Böylece istersen 
 
         services.AddDbContext<LinkraDbContext>(options => options.UseNpgsql(connectionString)); //OTS'deki satırın aynısı. Sadece UseSqlServer yerine UseNpgsql var. DbContext'i Scoped olarak kaydeder (profilindeki DI ömürleri notu)
 
+        services.AddSingleton<IPasswordHasher, Argon2PasswordHasher>();
+        
         return services; //Zincirleme için aynı nesneyi geri verir.
     }
 }
