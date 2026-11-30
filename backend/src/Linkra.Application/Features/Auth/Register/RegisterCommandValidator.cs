@@ -6,6 +6,8 @@ public class RegisterCommandValidator : AbstractValidator<RegisterCommand>
 {
     public RegisterCommandValidator()
     {
+        RuleLevelCascadeMode = CascadeMode.Stop;
+        
         RuleFor(x => x.Request.Email)
             .NotEmpty().WithMessage("E-posta zorunludur.")
             .EmailAddress().WithMessage("Geçerli bir e-posta adresi girin.")
