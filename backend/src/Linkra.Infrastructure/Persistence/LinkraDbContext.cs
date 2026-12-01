@@ -25,7 +25,7 @@ public class LinkraDbContext : DbContext
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         var now = DateTime.UtcNow;
-        var currentUser = currentUserService.Email ?? "anonymous"; // JWT adımında giriş yapan kullanıcıyla değişecek
+        var currentUser = currentUserService.Email ?? "anonymous"; 
 
         foreach (var entry in ChangeTracker.Entries<BaseEntity>())
         {
