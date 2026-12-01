@@ -7,6 +7,7 @@ namespace Linkra.Infrastructure.Persistence;
 public class UnitOfWork : IUnitOfWork
 {
     private readonly LinkraDbContext dbContext;
+    private IGenericRepository<RefreshToken>? refreshTokenRepository;
     private IGenericRepository<User>? userRepository;
 
     public UnitOfWork(LinkraDbContext dbContext)
@@ -15,7 +16,11 @@ public class UnitOfWork : IUnitOfWork
     }
 
     public IGenericRepository<User> UserRepository => userRepository ??= new GenericRepository<User>(dbContext);
+    public IGenericRepository<RefreshToken> RefreshTokenRepository =>
+        refreshTokenRepository ??= new GenericRepository<RefreshToken>(dbContext);
+    
 //??= şu demek: "alan boşsa oluştur ve ata, doluysa var olanı döndür."
+
     public async Task Complete(CancellationToken cancellationToken = default)
     {
         await dbContext.SaveChangesAsync(cancellationToken);

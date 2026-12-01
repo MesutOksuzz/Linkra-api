@@ -2,6 +2,7 @@ using Linkra.Application.Common.Models;
 using Linkra.Application.Features.Auth;
 using Linkra.Application.Features.Auth.Register;
 using MediatR;
+using Linkra.Application.Features.Auth.Refresh;
 using Microsoft.AspNetCore.Mvc;
 using Linkra.Application.Features.Auth.Login;
 using Linkra.Application.Features.Auth.GetCurrentUser;
@@ -33,6 +34,14 @@ public class AuthController : ControllerBase
     public async Task<ActionResult<ApiResponse<AuthResponse>>> Login([FromBody] LoginRequest request)
     {
         var result = await mediator.Send(new LoginCommand(request));
+        return result.Success ? Ok(result) : BadRequest(result);
+    }
+    
+    [AllowAnonymous]
+    [HttpPost("refresh")]
+    public async Task<ActionResult<ApiResponse<AuthResponse>>> Refresh([FromBody] RefreshTokenRequest request)
+    {
+        var result = await mediator.Send(new RefreshTokenCommand(request));
         return result.Success ? Ok(result) : BadRequest(result);
     }
     

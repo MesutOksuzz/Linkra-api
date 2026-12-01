@@ -1,6 +1,7 @@
 using AutoMapper;
 using Linkra.Application.Common.Interfaces;
 using Linkra.Application.Common.Models;
+using Linkra.Domain.Entities;
 using MediatR;
 
 namespace Linkra.Application.Features.Auth.Login;
@@ -35,14 +36,25 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, ApiResponse<Aut
 
         user.LastLoginDate = DateTime.UtcNow;
         unitOfWork.UserRepository.Update(user);
-        await unitOfWork.Complete(cancellationToken);
-
+        
         var accessToken = tokenService.CreateAccessToken(user);
+        var refreshToken = tokenService.CreateRefreshToken();
+
+        await unitOfWork.RefreshTokenRepository.AddAsync(new RefreshToken
+        {
+            UserId = user.Id,
+            TokenHash = refreshToken.TokenHash,
+            ExpiresAt = refreshToken.ExpiresAt
+        });
+
+        await unitOfWork.Complete(cancellationToken);
 
         var response = new AuthResponse
         {
             AccessToken = accessToken.Token,
             AccessTokenExpiresAt = accessToken.ExpiresAt,
+            RefreshToken = refreshToken.Token,
+            RefreshTokenExpiresAt = refreshToken.ExpiresAt,
             User = mapper.Map<UserResponse>(user)
         };
 

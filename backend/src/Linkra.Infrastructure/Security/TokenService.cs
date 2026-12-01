@@ -4,6 +4,7 @@ using System.Text;
 using Linkra.Application.Common.Interfaces;
 using Linkra.Domain.Entities;
 using Microsoft.IdentityModel.Tokens;
+using System.Security.Cryptography;
 
 namespace Linkra.Infrastructure.Security;
 
@@ -38,5 +39,20 @@ public class TokenService : ITokenService
         );
         return new AccessTokenResult(new
             JwtSecurityTokenHandler().WriteToken(token), expiresAt);
+    }
+
+    public RefreshTokenResult CreateRefreshToken()
+    {
+        var token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
+        var expiresAt = 
+            DateTime.UtcNow.AddDays(jwtSettings.RefreshTokenExpirationDays);
+
+        return new RefreshTokenResult(token, HashRefreshToken(token), expiresAt);
+    }
+
+    public string HashRefreshToken(string refreshToken)
+    {
+        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(refreshToken));
+        return Convert.ToHexString(hash);
     }
 }
