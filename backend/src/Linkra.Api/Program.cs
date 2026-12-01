@@ -9,12 +9,13 @@ using Microsoft.OpenApi;
 using Linkra.Api.Services;
 using Linkra.Application.Common.Interfaces;
 using Microsoft.AspNetCore.Authorization;
+using Linkra.Api.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-builder.Services.AddControllers();
+builder.Services.AddControllers().AddApiResponseForInvalidModel();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddApplication();
@@ -67,6 +68,7 @@ builder.Services.AddSwaggerGen(c =>
 var app = builder.Build();
 
 app.UseMiddleware<ErrorHandlerMiddleware>();
+app.UseApiResponseForStatusCodes();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
