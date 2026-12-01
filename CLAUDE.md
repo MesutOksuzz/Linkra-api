@@ -321,3 +321,56 @@ Açık kalan sorular Mesut tarafından yöneticiye sorulacak.
 Bağımlılık kuralı: Api → Application ← Infrastructure; Application → Domain; Domain hiçbir şeye bağımlı değil.
 Entity taslağı: `User`, `Workspace`, `WorkspaceMember`, `Project`, `WorkItem` (Type/Priority/Status, `ParentId` self-reference,
 `AssigneeId`, `SprintId` null = Backlog), `Sprint`, `RefreshToken`.
+
+
+---
+
+# Linkra — İlerleme ve teknik kararlar (1 Aralık 2026)
+
+## Nerede kaldık
+
+- Altyapı tamam: 4 katmanlı solution, Docker Compose (Postgres 17), EF Core + Npgsql, user-secrets, ilk migration (`InitialCreate`).
+- **FR-001 (kayıt) tamamlandı:** `POST /api/Auth/register`. Swagger ile test edildi (200 / 400 duplicate / 400 validation).
+- **Sıradaki:** FR-002 giriş. Önce access token (JWT), sonra ayrı adımda refresh token. Ardından FR-003 çıkış, FR-004 profil (`/me` + giriş yapan kullanıcı servisi), FR-005 backend.
+- Angular: FR-001…004 backend bitince başlanacak (mono repo, `frontend/`).
+
+## Çalışma kararları
+
+- **Otomatik test yazılmayacak** (rapor istemiyor, Mesut istemiyor). Doğrulama: Claude kendi ortamında derleyip çalıştırır, Mesut Swagger + DBeaver ile test eder.
+- Her adım: Claude kodu doğrular → Mesut yazar → build → test → commit/push → Claude GitHub'dan kontrol eder.
+- Dosya düzeni: Application'da işe göre klasör (`Features/<Özellik>/<İşlem>/`), ortak parçalar `Common/` altında.
+- Arayüz Application'da (`Common/Interfaces`), uygulaması Infrastructure'da. Her katman kendi kaydını yapar: `AddApplication()`, `AddInfrastructure()`.
+- Validation: FluentValidation validator'ları **command** üzerine yazılır. MediatR `ValidationBehavior` çalıştırır, `ErrorHandlerMiddleware` 400'e çevirir. Validator sınırları DB kolon sınırlarıyla aynı olmalı.
+- İş kuralı hataları (örn. e-posta kayıtlı) exception değil, `ApiResponse("mesaj")` ile döner. Controller başarısızlıkta 400 döner.
+- Tarihler `DateTime.UtcNow`. Audit alanları `LinkraDbContext.SaveChangesAsync` override'ında dolar.
+- Postgres'te tablo adları tırnakla yazılır: `SELECT * FROM "Users";`
+
+## Linkra sürüm kararları (OTS'dekinden farklı olanlar)
+
+| Paket | Sürüm | Not |
+|---|---|---|
+| Npgsql.EntityFrameworkCore.PostgreSQL | 10.0.4 | Sürüm yazılmazsa 11.0 gelir, net10'da derlenmez |
+| Microsoft.EntityFrameworkCore.Design + `dotnet-ef` | 10.0.15 | Npgsql 10.0.4 en az EF 10.0.15 istiyor |
+| FluentValidation.DependencyInjectionExtensions | 12.2.0 | `FluentValidation.AspNetCore` kullanılmıyor |
+| Konscious.Security.Cryptography.Argon2 | 1.3.1 | Argon2id, 64 MB / 3 iterasyon, salt 16 byte |
+| MediatR / AutoMapper ext. / Swashbuckle | 12.5.0 / 12.0.0 / 10.3.1 | OTS ile aynı; AutoMapper NU1903 uyarısı bilinçli kabul |
+
+**Kural:** NuGet paketlerini her zaman `--version` ile kur. En son sürümler .NET 11'e geçti.
+
+## Açık kalanlar
+
+- `InsertedUser = "anonymous"` → FR-004'te giriş yapan kullanıcıya bağlanacak.
+- Bozuk JSON'da cevap `ProblemDetails` biçiminde, `ApiResponse` değil → Angular'dan önce düzeltilecek.
+- Soft delete edilen kayıtlar sorgularda geliyor → ilk silme işleminde (global query filter ya da `IsActive` kontrolü).
+- `Linkra.Api.http` hâlâ `/weatherforecast` istiyor.
+- README (kurulum yönergeleri) proje sonunda yazılacak.
+- Yöneticiye sorulacak: karar #2 (yetki kapsamı), #3 (proje kodu benzersizliği), #5 (Kanban'da hangi türler).
+
+## Linkra'da yaşanan hatalar (tekrarlanmasın)
+
+- Terminal yanlış klasördeydi, projeler yanlış yere açıldı → `dotnet` komutundan önce satırın hangi klasörde bittiğine bak.
+- Push edilmiş commit amend/force push edildi → çift commit oluştu. Commit penceresinde **Amend boş** olmalı.
+- Şifrede Türkçe `İ` vardı → Postgres girişi başarısız oldu. Şifre/secret'larda sadece ASCII (`$ ; = " '` de olmasın).
+- Rider Alt+Enter ile test paketi yanlış projeye kuruldu → önerinin hangi projeye kurulacağına bak.
+- Yeni kod eklenirken eski satır silinmedi (`UseHttpsRedirection` iki kez) → yapıştırdıktan sonra eski hali kontrol et.
+- `appsettings.json`'da `ConnectionString` (s eksik) → anahtar adı `ConnectionStrings`.
