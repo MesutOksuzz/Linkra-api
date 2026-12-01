@@ -1,13 +1,16 @@
 using Linkra.Domain.Common;
 using Microsoft.EntityFrameworkCore;
 using Linkra.Domain.Entities;
+using Linkra.Application.Common.Interfaces;
 
 namespace Linkra.Infrastructure.Persistence;
 
 public class LinkraDbContext : DbContext
 {
-    public LinkraDbContext(DbContextOptions<LinkraDbContext> options) : base(options)
+    private readonly ICurrentUserService currentUserService;
+    public LinkraDbContext(DbContextOptions<LinkraDbContext> options, ICurrentUserService currentUserService) : base(options)
     {
+        this.currentUserService = currentUserService;
     }
 
     public DbSet<User> Users => Set<User>();
@@ -21,7 +24,7 @@ public class LinkraDbContext : DbContext
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         var now = DateTime.UtcNow;
-        const string currentUser = "anonymous"; // JWT adımında giriş yapan kullanıcıyla değişecek
+        var currentUser = currentUserService.Email ?? "anonymous"; // JWT adımında giriş yapan kullanıcıyla değişecek
 
         foreach (var entry in ChangeTracker.Entries<BaseEntity>())
         {

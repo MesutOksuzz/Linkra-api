@@ -4,6 +4,8 @@ using Linkra.Application.Features.Auth.Register;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Linkra.Application.Features.Auth.Login;
+using Linkra.Application.Features.Auth.GetCurrentUser;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Linkra.Api.Controllers;
 
@@ -17,18 +19,27 @@ public class AuthController : ControllerBase
     {
         this.mediator = mediator;
     }
-
+    
+    [AllowAnonymous]
     [HttpPost("register")]
     public async Task<ActionResult<ApiResponse<UserResponse>>> Register([FromBody] RegisterRequest request)
     {
         var result = await mediator.Send(new RegisterCommand(request));
         return result.Success ? Ok(result) : BadRequest(result);
     }
-
+    
+    [AllowAnonymous]
     [HttpPost("login")]
     public async Task<ActionResult<ApiResponse<AuthResponse>>> Login([FromBody] LoginRequest request)
     {
         var result = await mediator.Send(new LoginCommand(request));
+        return result.Success ? Ok(result) : BadRequest(result);
+    }
+    
+    [HttpGet("me")]
+    public async Task<ActionResult<ApiResponse<AuthResponse>>> Me()
+    {
+        var result = await mediator.Send(new GetCurrentUserQuery());
         return result.Success ? Ok(result) : BadRequest(result);
     }
 }
