@@ -4,6 +4,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Linkra.Application.Common.Interfaces;
 using Linkra.Infrastructure.Security;
+using System.Text;
 
 
 namespace Linkra.Infrastructure;
@@ -22,6 +23,15 @@ Dönüş tipi IServiceCollection: Aynı nesneyi geri veriyor. Böylece istersen 
 
         services.AddDbContext<LinkraDbContext>(options => options.UseNpgsql(connectionString)); //OTS'deki satırın aynısı. Sadece UseSqlServer yerine UseNpgsql var. DbContext'i Scoped olarak kaydeder (profilindeki DI ömürleri notu)
 
+        var jwtSettings = configuration.GetSection(JwtSettings.SectionName).Get<JwtSettings>()
+                          ?? throw new InvalidOperationException("'Jwt' ayarları bulunamadı.");
+        if (Encoding.UTF8.GetByteCount(jwtSettings.Secret) < 32)
+            throw new InvalidOperationException("Jwt:Secret en az 32 karakter olmalı. user-secrets ile tanımlayın.");
+
+        services.AddSingleton(jwtSettings);
+        services.AddSingleton<ITokenService, TokenService>();
+
+        
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddSingleton<IPasswordHasher, Argon2PasswordHasher>();
         

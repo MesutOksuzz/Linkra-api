@@ -17,3 +17,15 @@ public class UserResponse
     public DateTime InsertedDate { get; set; }
     public DateTime? LastLoginDate { get; set; }
 }
+public class LoginRequest
+{
+    public string Email { get; set; } = string.Empty;
+    public string Password { get; set; } = string.Empty;
+}
+
+public class AuthResponse
+{
+    public string AccessToken { get; set; } = string.Empty;
+    public DateTime AccessTokenExpiresAt { get; set; }
+    public UserResponse User { get; set; } = new();
+}
