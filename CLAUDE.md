@@ -329,21 +329,40 @@ Entity taslağı: `User`, `Workspace`, `WorkspaceMember`, `Project`, `WorkItem` 
 
 ## Nerede kaldık
 
-- Altyapı tamam: 4 katmanlı solution, Docker Compose (Postgres 17), EF Core + Npgsql, user-secrets, ilk migration (`InitialCreate`).
-- **FR-001 (kayıt) tamamlandı:** `POST /api/Auth/register`. Swagger ile test edildi (200 / 400 duplicate / 400 validation).
-- **Sıradaki:** FR-002 giriş. Önce access token (JWT), sonra ayrı adımda refresh token. Ardından FR-003 çıkış, FR-004 profil (`/me` + giriş yapan kullanıcı servisi), FR-005 backend.
-- Angular: FR-001…004 backend bitince başlanacak (mono repo, `frontend/`).
+- Altyapı tamam: 4 katmanlı solution, Docker Compose (Postgres 17), EF Core + Npgsql, user-secrets, migration'lar (`InitialCreate`, `AddRefreshTokens`).
+- **FR-001…005 backend tamamlandı:** `POST /api/Auth/register`, `login`, `refresh`, `logout` (`[AllowAnonymous]`), `GET /api/Auth/me` (token ister).
+- Tüm hata cevapları `ApiResponse` biçiminde (validation, iş kuralı, bozuk JSON, 401/403/404/405, 500).
+- **Sıradaki:** Angular (`frontend/`): kurulum, login/register ekranları, token saklama, interceptor (token ekleme + 401'de refresh), guard (FR-005 frontend).
+- Ardından 2. hafta: Workspace, WorkspaceMember, Project, WorkItem.
 
 ## Çalışma kararları
 
 - **Otomatik test yazılmayacak** (rapor istemiyor, Mesut istemiyor). Doğrulama: Claude kendi ortamında derleyip çalıştırır, Mesut Swagger + DBeaver ile test eder.
 - Her adım: Claude kodu doğrular → Mesut yazar → build → test → commit/push → Claude GitHub'dan kontrol eder.
-- Dosya düzeni: Application'da işe göre klasör (`Features/<Özellik>/<İşlem>/`), ortak parçalar `Common/` altında.
-- Arayüz Application'da (`Common/Interfaces`), uygulaması Infrastructure'da. Her katman kendi kaydını yapar: `AddApplication()`, `AddInfrastructure()`.
-- Validation: FluentValidation validator'ları **command** üzerine yazılır. MediatR `ValidationBehavior` çalıştırır, `ErrorHandlerMiddleware` 400'e çevirir. Validator sınırları DB kolon sınırlarıyla aynı olmalı.
+- Dosya düzeni: Application'da işe göre klasör (`Features/<Özellik>/<İşlem>/`), ortak parçalar `Common/` altında. Klasör ile namespace aynı olmalı.
+- Arayüz Application'da (`Common/Interfaces`), uygulaması Infrastructure'da. İstisna: `ICurrentUserService` uygulaması Api'de (`HttpContext` gerektiği için). Her katman kendi kaydını yapar: `AddApplication()`, `AddInfrastructure()`.
+- Validation: FluentValidation validator'ları **command** üzerine yazılır. MediatR `ValidationBehavior` çalıştırır, `ErrorHandlerMiddleware` 400'e çevirir. Validator sınırları DB kolon sınırlarıyla aynı olmalı. `RuleLevelCascadeMode = CascadeMode.Stop`.
 - İş kuralı hataları (örn. e-posta kayıtlı) exception değil, `ApiResponse("mesaj")` ile döner. Controller başarısızlıkta 400 döner.
-- Tarihler `DateTime.UtcNow`. Audit alanları `LinkraDbContext.SaveChangesAsync` override'ında dolar.
-- Postgres'te tablo adları tırnakla yazılır: `SELECT * FROM "Users";`
+- Bir işlemde tek `Complete()` (tek SaveChanges = tek transaction). DB'den okunup değiştirilen (takip edilen) entity için `Update` çağrılmaz.
+- Tarihler `DateTime.UtcNow`. Audit alanları `LinkraDbContext.SaveChangesAsync` override'ında, `ICurrentUserService.Email ?? "anonymous"` ile dolar.
+- Domain kuralları entity metodunda (örn. `RefreshToken.IsUsable`, `Revoke`).
+
+## Kimlik doğrulama kararları
+
+- Access token (JWT) 15 dk, refresh token 7 gün. Refresh'te **rotation**: eski token iptal edilir, yenisi verilir.
+- Refresh token DB'de **SHA-256 hash** olarak saklanır, kullanıcıya asıl değer döner. Şifreler Argon2.
+- Token'da sadece `NameIdentifier` (Id), `Email`, `Name`. Rol yok (rol workspace'e göre değişecek). Gizli bilgi yok.
+- **Fallback policy:** Tüm uçlar varsayılan olarak token ister. Açık olması gerekenlere `[AllowAnonymous]` (register, login, refresh, logout).
+- Login/refresh hata mesajları neyin yanlış olduğunu söylemez. Logout idempotent (her zaman 200).
+
+## Her bilgisayarda bir kez yapılacaklar
+
+- `.env` dosyası (`.env.example`'dan kopyala, ASCII şifre) → `docker compose up -d`
+- user-secrets (`backend` klasöründe, `--project src/Linkra.Api`):
+  - `ConnectionStrings:LinkraDb` → `Host=localhost;Port=5432;Database=linkra;Username=linkra;Password=...`
+  - `Jwt:Secret` → en az 32 karakter, ASCII
+- `dotnet tool update --global dotnet-ef --version 10.0.15`
+- `dotnet ef database update --project src/Linkra.Infrastructure --startup-project src/Linkra.Api`
 
 ## Linkra sürüm kararları (OTS'dekinden farklı olanlar)
 
@@ -351,6 +370,9 @@ Entity taslağı: `User`, `Workspace`, `WorkspaceMember`, `Project`, `WorkItem` 
 |---|---|---|
 | Npgsql.EntityFrameworkCore.PostgreSQL | 10.0.4 | Sürüm yazılmazsa 11.0 gelir, net10'da derlenmez |
 | Microsoft.EntityFrameworkCore.Design + `dotnet-ef` | 10.0.15 | Npgsql 10.0.4 en az EF 10.0.15 istiyor |
+| Microsoft.AspNetCore.Authentication.JwtBearer | 10.0.15 | Api. 11.0 çıktı, sürüm şart |
+| System.IdentityModel.Tokens.Jwt | 8.19.2 | Infrastructure. JwtBearer 10.0.15'in IdentityModel sürümüyle aynı |
+| Microsoft.Extensions.Configuration.Binder | 10.0.15 | Infrastructure. Class library'de `GetSection().Get<T>()` için gerekli |
 | FluentValidation.DependencyInjectionExtensions | 12.2.0 | `FluentValidation.AspNetCore` kullanılmıyor |
 | Konscious.Security.Cryptography.Argon2 | 1.3.1 | Argon2id, 64 MB / 3 iterasyon, salt 16 byte |
 | MediatR / AutoMapper ext. / Swashbuckle | 12.5.0 / 12.0.0 / 10.3.1 | OTS ile aynı; AutoMapper NU1903 uyarısı bilinçli kabul |
@@ -359,12 +381,17 @@ Entity taslağı: `User`, `Workspace`, `WorkspaceMember`, `Project`, `WorkItem` 
 
 ## Açık kalanlar
 
-- `InsertedUser = "anonymous"` → FR-004'te giriş yapan kullanıcıya bağlanacak.
-- Bozuk JSON'da cevap `ProblemDetails` biçiminde, `ApiResponse` değil → Angular'dan önce düzeltilecek.
 - Soft delete edilen kayıtlar sorgularda geliyor → ilk silme işleminde (global query filter ya da `IsActive` kontrolü).
 - `Linkra.Api.http` hâlâ `/weatherforecast` istiyor.
 - README (kurulum yönergeleri) proje sonunda yazılacak.
 - Yöneticiye sorulacak: karar #2 (yetki kapsamı), #3 (proje kodu benzersizliği), #5 (Kanban'da hangi türler).
+
+## İpuçları
+
+- Postgres'te tablo adları tırnakla yazılır: `SELECT * FROM "Users";`
+- Migration'dan sonra DBeaver'da `Tables` üzerinde F5 (yoksa yeni tablo "tanınmıyor" uyarısı verir).
+- DBeaver tarihleri yerel saatle (`+0300`) gösterir; DB'de UTC saklanır.
+- Token'sız olmayan adrese gidilirse 404 değil 401 döner (fallback policy, bilerek).
 
 ## Linkra'da yaşanan hatalar (tekrarlanmasın)
 
@@ -374,3 +401,6 @@ Entity taslağı: `User`, `Workspace`, `WorkspaceMember`, `Project`, `WorkItem` 
 - Rider Alt+Enter ile test paketi yanlış projeye kuruldu → önerinin hangi projeye kurulacağına bak.
 - Yeni kod eklenirken eski satır silinmedi (`UseHttpsRedirection` iki kez) → yapıştırdıktan sonra eski hali kontrol et.
 - `appsettings.json`'da `ConnectionString` (s eksik) → anahtar adı `ConnectionStrings`.
+- `appsettings.json`'da `RefreshTokenExpirationDay` (s eksik) → .NET ayarı bulamayınca hata vermez, sessizce 0 kullanır; refresh token doğduğu an süresi dolmuş üretildi. Yeni ayar ekleyince C# property adıyla JSON anahtarını harf harf karşılaştır.
+- `Refresh` klasörü `Features/Auth/` yerine `Features/` altına açıldı → namespace doğru olduğu için derlendi ama düzen bozuldu. Klasörü açmadan önce hangi klasörün üzerinde sağ tıkladığına bak.
+- `UseAuthentication()` yazılmadı → .NET 7+ kendisi eklediği için çalıştı ama sıra görünmüyordu. Middleware'leri açıkça ve doğru sırada yaz.
