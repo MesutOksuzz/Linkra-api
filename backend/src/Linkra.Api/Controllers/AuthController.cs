@@ -7,6 +7,8 @@ using Microsoft.AspNetCore.Mvc;
 using Linkra.Application.Features.Auth.Login;
 using Linkra.Application.Features.Auth.GetCurrentUser;
 using Microsoft.AspNetCore.Authorization;
+using Linkra.Application.Features.Auth.Logout;
+
 
 namespace Linkra.Api.Controllers;
 
@@ -43,6 +45,14 @@ public class AuthController : ControllerBase
     {
         var result = await mediator.Send(new RefreshTokenCommand(request));
         return result.Success ? Ok(result) : BadRequest(result);
+    }
+
+    [AllowAnonymous]
+    [HttpPost("logout")]
+    public async Task<ActionResult<ApiResponse>> Logout([FromBody] RefreshTokenRequest request)
+    {
+        var result = await mediator.Send(new LogoutCommand(request));
+        return Ok(result);
     }
     
     [HttpGet("me")]
