@@ -1,2 +1,37 @@
-<h1>Giriş</h1>
-<p>Giriş formu A3 adımında gelecek.</p>
+<div class="card">
+  <h1>Giriş</h1>
+
+  @if (successMessage()) {
+    <div class="alert alert-success">{{ successMessage() }}</div>
+  }
+  @if (errorMessage()) {
+    <div class="alert alert-error">{{ errorMessage() }}</div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="form-field">
+      <label for="email">E-posta</label>
+      <input id="email" type="email" formControlName="email" />
+      @if (form.controls.email.touched && form.controls.email.hasError('required')) {
+        <small class="field-error">E-posta zorunludur.</small>
+      }
+      @if (form.controls.email.touched && form.controls.email.hasError('email')) {
+        <small class="field-error">Geçerli bir e-posta adresi girin.</small>
+      }
+    </div>
+
+    <div class="form-field">
+      <label for="password">Şifre</label>
+      <input id="password" type="password" formControlName="password" />
+      @if (form.controls.password.touched && form.controls.password.hasError('required')) {
+        <small class="field-error">Şifre zorunludur.</small>
+      }
+    </div>
+
+    <button class="btn" type="submit" [disabled]="loading()">
+      {{ loading() ? 'Giriş yapılıyor...' : 'Giriş yap' }}
+    </button>
+  </form>
+
+  <p class="card-footer">Hesabın yok mu? <a routerLink="/register">Kayıt ol</a></p>
+</div>
