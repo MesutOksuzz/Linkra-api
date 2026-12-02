@@ -2,7 +2,7 @@
   <a routerLink="/" class="brand">Linkra</a>
   <nav>
     @if (auth.currentUser(); as user) {
-      <span class="user-name">{{ user.firstName }} {{ user.lastName }}</span>
+      <a routerLink="/profile" routerLinkActive="active">{{ user.firstName }} {{ user.lastName }}</a>
       <button type="button" class="link-button" (click)="auth.logout()">Çıkış</button>
     } @else {
       <a routerLink="/login" routerLinkActive="active">Giriş</a>

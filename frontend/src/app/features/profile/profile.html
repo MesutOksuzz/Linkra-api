@@ -1,0 +1,25 @@
+<div class="card">
+  <h1>Profilim</h1>
+
+  @if (loading()) {
+    <p>Yükleniyor...</p>
+  }
+  @if (errorMessage()) {
+    <div class="alert alert-error">{{ errorMessage() }}</div>
+  }
+  @if (profile(); as p) {
+    <dl class="profile-list">
+      <dt>Ad Soyad</dt>
+      <dd>{{ p.firstName }} {{ p.lastName }}</dd>
+
+      <dt>E-posta</dt>
+      <dd>{{ p.email }}</dd>
+
+      <dt>Kayıt tarihi</dt>
+      <dd>{{ p.insertedDate | date: 'dd.MM.yyyy HH:mm' }}</dd>
+
+      <dt>Son giriş</dt>
+      <dd>{{ p.lastLoginDate | date: 'dd.MM.yyyy HH:mm' }}</dd>
+    </dl>
+  }
+</div>

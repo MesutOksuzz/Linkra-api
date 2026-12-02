@@ -40,7 +40,8 @@ export class Login {
 
     this.auth.login(this.form.getRawValue()).subscribe({
       next: () => {
-        this.router.navigate(['/']);
+        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+        this.router.navigateByUrl(returnUrl?.startsWith('/') ? returnUrl : '/');
       },
       error: (error: HttpErrorResponse) => {
         this.errorMessage.set(getErrorMessage(error));

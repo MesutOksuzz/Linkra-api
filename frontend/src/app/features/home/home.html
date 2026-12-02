@@ -2,13 +2,7 @@
 
 @if (auth.currentUser(); as user) {
   <p>Hoş geldin, {{ user.firstName }}!</p>
-
-  @if (profile(); as p) {
-    <p>Son giriş: {{ p.lastLoginDate | date: 'dd.MM.yyyy HH:mm' }}</p>
-  }
-  @if (errorMessage()) {
-    <div class="alert alert-error">{{ errorMessage() }}</div>
-  }
+  <p><a routerLink="/profile">Profilini görüntüle</a></p>
 } @else {
   <p>Projelerini ve görevlerini tek yerden yönet.</p>
   <p><a routerLink="/register">Kayıt ol</a> ya da <a routerLink="/login">giriş yap</a>.</p>
