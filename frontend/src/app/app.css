@@ -30,3 +30,22 @@ nav a.active {
   margin: 32px auto;
   padding: 0 16px;
 }
+
+
+.user-name {
+  color: #fff;
+}
+
+.link-button {
+  margin-left: 16px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #d1d5db;
+  font: inherit;
+  cursor: pointer;
+}
+
+.link-button:hover {
+  color: #fff;
+}

@@ -1,8 +1,13 @@
 <header class="app-header">
   <a routerLink="/" class="brand">Linkra</a>
   <nav>
-    <a routerLink="/login" routerLinkActive="active">Giriş</a>
-    <a routerLink="/register" routerLinkActive="active">Kayıt ol</a>
+    @if (auth.currentUser(); as user) {
+      <span class="user-name">{{ user.firstName }} {{ user.lastName }}</span>
+      <button type="button" class="link-button" (click)="auth.logout()">Çıkış</button>
+    } @else {
+      <a routerLink="/login" routerLinkActive="active">Giriş</a>
+      <a routerLink="/register" routerLinkActive="active">Kayıt ol</a>
+    }
   </nav>
 </header>
 

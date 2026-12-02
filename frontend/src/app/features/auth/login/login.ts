@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router , RouterLink } from '@angular/router';
 import { Auth } from '../../../core/services/auth';
 import { getErrorMessage } from '../../../core/utils/error-message';
 
@@ -15,6 +15,7 @@ export class Login {
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(Auth);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   protected readonly loading = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
@@ -38,10 +39,8 @@ export class Login {
     this.successMessage.set(null);
 
     this.auth.login(this.form.getRawValue()).subscribe({
-      next: (result) => {
-        // A4'te: token'lar saklanacak ve ana sayfaya yönlendirilecek.
-        this.successMessage.set(`Giriş başarılı. Hoş geldin, ${result.response?.user.firstName}!`);
-        this.loading.set(false);
+      next: () => {
+        this.router.navigate(['/']);
       },
       error: (error: HttpErrorResponse) => {
         this.errorMessage.set(getErrorMessage(error));

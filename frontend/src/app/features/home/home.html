@@ -1,2 +1,15 @@
 <h1>Linkra</h1>
-<p>Projelerini ve görevlerini tek yerden yönet.</p>
+
+@if (auth.currentUser(); as user) {
+  <p>Hoş geldin, {{ user.firstName }}!</p>
+
+  @if (profile(); as p) {
+    <p>Son giriş: {{ p.lastLoginDate | date: 'dd.MM.yyyy HH:mm' }}</p>
+  }
+  @if (errorMessage()) {
+    <div class="alert alert-error">{{ errorMessage() }}</div>
+  }
+} @else {
+  <p>Projelerini ve görevlerini tek yerden yönet.</p>
+  <p><a routerLink="/register">Kayıt ol</a> ya da <a routerLink="/login">giriş yap</a>.</p>
+}
