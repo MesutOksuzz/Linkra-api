@@ -22,6 +22,7 @@ public class LinkraDbContext : DbContext
         base.OnModelCreating(modelBuilder);
     }
     
+    //Her entity'nin ortak audit alanlarını (InsertedDate, InsertedUser, UpdatedDate, UpdatedUser, IsActive) her handler'da tek tek doldurmayalım diye
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         var now = DateTime.UtcNow;

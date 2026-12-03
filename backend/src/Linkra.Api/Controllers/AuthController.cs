@@ -56,7 +56,7 @@ public class AuthController : ControllerBase
     }
     
     [HttpGet("me")]
-    public async Task<ActionResult<ApiResponse<AuthResponse>>> Me()
+    public async Task<ActionResult<ApiResponse<UserResponse>>> Me()
     {
         var result = await mediator.Send(new GetCurrentUserQuery());
         return result.Success ? Ok(result) : BadRequest(result);
