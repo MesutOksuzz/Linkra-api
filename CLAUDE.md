@@ -221,11 +221,11 @@ Seviye ölçeği: **Temel** = gördüm, yardımla yaparım · **Orta** = kendim 
 ## Henüz eksik / sırada
 
 - **Clean Architecture'ın kendisi:** OTS tek projede (Ots.Api) toplandı, katmanlar ayrılmadı.
-  Domain EF'yi biliyordu, handler'lar DbContext'e bağımlıydı. Yeni projede Domain / Application /
-  Infrastructure / Api ayrımı ve **bağımlılık kuralı** baştan doğru kurulmalı.
+  Domain EF'yi biliyordu, handler'lar DbContext'e bağımlıydı. Linkra'da Domain / Application /
+  Infrastructure / Api ayrımı ve **bağımlılık kuralı** uygulanıyor (bkz. "Mimari" ve "Kod standardı").
 - Birim testleri (xUnit, mock) hiç yazılmadı.
 - Transaction'ların birden fazla `SaveChanges` arasında tutarlılığı (EFT/transfer akışı) tam oturmadı.
-- Güvenlik: secret'ların repoya konmaması (user-secrets / ortam değişkenleri).
+- Güvenlik: secret yönetimi. Linkra'da geliştirme ayarları bilinçli olarak `appsettings.json`'da (repoda açık); gerçek sunucuda ortam değişkeni kullanılmalı.
 
 ## Sık yaptığım hatalar (Claude'un erkenden kontrol etmesi gerekenler)
 
@@ -315,60 +315,117 @@ Teknoloji: .NET 10, Clean Architecture, PostgreSQL (Npgsql), EF Core Code First,
 
 Açık kalan sorular Mesut tarafından yöneticiye sorulacak.
 
-## Mimari (ilk öneri)
+## Mimari
 
 `Linkra.Domain` → `Linkra.Application` → `Linkra.Infrastructure` / `Linkra.Api`.
 Bağımlılık kuralı: Api → Application ← Infrastructure; Application → Domain; Domain hiçbir şeye bağımlı değil.
 Entity taslağı: `User`, `Workspace`, `WorkspaceMember`, `Project`, `WorkItem` (Type/Priority/Status, `ParentId` self-reference,
 `AssigneeId`, `SprintId` null = Backlog), `Sprint`, `RefreshToken`.
+Request/Response DTO'ları Application'da durur (use case'in girdi/çıktısı). İçlerinde HTTP/EF tipi ve entity olmaz.
 
 
 ---
 
-# Linkra — İlerleme ve teknik kararlar (1 Aralık 2026)
+# Linkra — İlerleme ve teknik kararlar (güncelleme: 4 Aralık 2026)
 
 ## Nerede kaldık
 
-- Altyapı tamam: 4 katmanlı solution, Docker Compose (Postgres 17), EF Core + Npgsql, user-secrets, migration'lar (`InitialCreate`, `AddRefreshTokens`).
-- **FR-001…005 backend tamamlandı:** `POST /api/Auth/register`, `login`, `refresh`, `logout` (`[AllowAnonymous]`), `GET /api/Auth/me` (token ister).
-- Tüm hata cevapları `ApiResponse` biçiminde (validation, iş kuralı, bozuk JSON, 401/403/404/405, 500).
-- **Sıradaki:** Angular (`frontend/`): kurulum, login/register ekranları, token saklama, interceptor (token ekleme + 401'de refresh), guard (FR-005 frontend).
-- Ardından 2. hafta: Workspace, WorkspaceMember, Project, WorkItem.
+- Altyapı: 4 katmanlı solution, Docker Compose (Postgres 17), EF Core + Npgsql, tek migration `InitialCreate` (Guid sonrası sıfırlandı).
+- **FR-001…005 tamam** (backend + Angular): `POST /api/Auth/register`, `login`, `refresh`, `logout` (`[AllowAnonymous]`), `GET /api/Auth/me`.
+  Angular: login/register/profil, token saklama, interceptor (401'de tek refresh), `authGuard` / `guestGuard`.
+- **3.2 Workspace:** W1 (entity + migration) ve W2 (`POST /api/Workspaces` oluştur, `GET /api/Workspaces` Workspace'lerim) tamam.
+- **Mentör revizeleri tamam** (dal `mo-3.0-refactor-standardization`): appsettings, Domain özellik klasörleri,
+  Command+Handler tek dosya, Guid Id, DTO'lar `Models/Requests|Responses`. `main`'e alınması bekleniyor.
+- **Sıradaki:** W3 erişim kuralı (üye olmayan workspace'i göremez) + `GET /api/Workspaces/{id}` + üye listesi (FR-010).
+  Sonra W4 e-postayla üye ekle (FR-009), W5 üye çıkar (FR-011), W6 Angular ekranları.
+- Dokümantasyon: `docs/diyagramlar/` (UC-01…05 draw.io + PNG) `ortam1` dalında.
+
+## Kod standardı (mentör revizeleri, 4 Aralık 2026)
+
+Yeni her özellikte (Project, WorkItem, Sprint…) aynı kalıp uygulanır.
+
+```
+Linkra.Domain/
+├── Common/BaseEntity.cs
+├── Users/          User, RefreshToken                        namespace Linkra.Domain.Users
+└── Workspaces/     Workspace, WorkspaceMember, WorkspaceRole  namespace Linkra.Domain.Workspaces
+
+Linkra.Application/Features/<Özellik>/
+├── <Özellik>MappingProfile.cs
+├── Models/
+│   ├── Requests/   CreateWorkspaceRequest.cs …              (her sınıf kendi dosyasında)
+│   └── Responses/  WorkspaceResponse.cs …
+└── <İşlem>/
+    ├── <İşlem>Command.cs       record + Handler AYNI dosyada (Query için <İşlem>Query.cs)
+    └── <İşlem>CommandValidator.cs   (ayrı dosya)
+```
+
+| Kural | Ayrıntı |
+|---|---|
+| Domain | Türe göre değil **özelliğe göre** klasör: entity + enum'u + alt entity'leri aynı klasörde. `Entities/`, `Enums/` yok. |
+| Command/Query + Handler | Tek dosya; dosya adı command/query'nin adı. Validator ayrı dosyada. |
+| DTO | `Features/<Özellik>/Models/Requests` ve `Models/Responses`; her DTO kendi dosyasında. Başka özelliğin DTO'su başka özelliğin altına konmaz. Create ve Update request'leri ayrı sınıf; liste ve detay response'ları ayrı sınıf. |
+| Klasör = namespace | Taşımada Rider **Refactor → Adjust Namespaces**. Sonra eski namespace'i Ctrl+Shift+F ile ara. |
+| Id | Tüm entity'lerde `Guid` (UUIDv7). **EF üretir** (`AddAsync` sırasında); `BaseEntity`'de varsayılan değer verilmez, `UseIdentityByDefaultColumn` yok. FK'ler de `Guid`. |
+| Ayarlar | `appsettings.json` (connection string ve `Jwt:Secret` dahil, repoda açık — bilinçli karar). user-secrets kullanılmıyor, `UserSecretsId` kaldırıldı. Prod'da ortam değişkeni (`ConnectionStrings__LinkraDb`, `Jwt__Secret`) ezer. |
+| csproj | Rider'ın boş klasör için eklediği `<Folder Include=...>` blokları klasör dolunca silinir. |
 
 ## Çalışma kararları
 
 - **Otomatik test yazılmayacak** (rapor istemiyor, Mesut istemiyor). Doğrulama: Claude kendi ortamında derleyip çalıştırır, Mesut Swagger + DBeaver ile test eder.
 - Her adım: Claude kodu doğrular → Mesut yazar → build → test → commit/push → Claude GitHub'dan kontrol eder.
-- Dosya düzeni: Application'da işe göre klasör (`Features/<Özellik>/<İşlem>/`), ortak parçalar `Common/` altında. Klasör ile namespace aynı olmalı.
+- Her yeni adımda **neden** ve **alternatif yöntemler** de anlatılır.
 - Arayüz Application'da (`Common/Interfaces`), uygulaması Infrastructure'da. İstisna: `ICurrentUserService` uygulaması Api'de (`HttpContext` gerektiği için). Her katman kendi kaydını yapar: `AddApplication()`, `AddInfrastructure()`.
 - Validation: FluentValidation validator'ları **command** üzerine yazılır. MediatR `ValidationBehavior` çalıştırır, `ErrorHandlerMiddleware` 400'e çevirir. Validator sınırları DB kolon sınırlarıyla aynı olmalı. `RuleLevelCascadeMode = CascadeMode.Stop`.
 - İş kuralı hataları (örn. e-posta kayıtlı) exception değil, `ApiResponse("mesaj")` ile döner. Controller başarısızlıkta 400 döner.
 - Bir işlemde tek `Complete()` (tek SaveChanges = tek transaction). DB'den okunup değiştirilen (takip edilen) entity için `Update` çağrılmaz.
 - Tarihler `DateTime.UtcNow`. Audit alanları `LinkraDbContext.SaveChangesAsync` override'ında, `ICurrentUserService.Email ?? "anonymous"` ile dolar.
 - Domain kuralları entity metodunda (örn. `RefreshToken.IsUsable`, `Revoke`).
+- Giriş yapan kullanıcının Id'si URL'den değil token'dan alınır (`currentUserService.UserId is not Guid userId`).
 
 ## Kimlik doğrulama kararları
 
 - Access token (JWT) 15 dk, refresh token 7 gün. Refresh'te **rotation**: eski token iptal edilir, yenisi verilir.
 - Refresh token DB'de **SHA-256 hash** olarak saklanır, kullanıcıya asıl değer döner. Şifreler Argon2.
-- Token'da sadece `NameIdentifier` (Id), `Email`, `Name`. Rol yok (rol workspace'e göre değişecek). Gizli bilgi yok.
+- Token'da sadece `NameIdentifier` (Guid Id), `Email`, `Name`. Rol yok (rol workspace'e göre değişecek). Gizli bilgi yok.
 - **Fallback policy:** Tüm uçlar varsayılan olarak token ister. Açık olması gerekenlere `[AllowAnonymous]` (register, login, refresh, logout).
-- Login/refresh hata mesajları neyin yanlış olduğunu söylemez. Logout idempotent (her zaman 200).
+- Login/refresh hata mesajları neyin yanlış olduğunu söylemez.
+- **Logout idempotent:** eski, iptal edilmiş ya da sahte token ile de 200 döner (RFC 7009). Sebep: istenen son durum zaten sağlanmış;
+  hata dönmek endpoint'i "token geçerli mi?" test aracına çevirir. Asıl kontrol: logout sonrası refresh 400 döner (test edildi).
+
+## Workspace kararları (W1–W2)
+
+| Konu | Karar | Neden |
+|---|---|---|
+| Çoka-çok | Açık ara entity `WorkspaceMember` (`WorkspaceId`, `UserId`, `Role`) | Ara tabloda alan (Role, audit, ileride yetki bayrağı) gerekiyor |
+| Owner | Sadece `WorkspaceMember.Role = Owner` (Workspace'te `OwnerUserId` yok) | Tek kaynak; üye listesi Owner'ı da getirir |
+| Anahtar | Kendi `Id`'si + `(WorkspaceId, UserId)` unique index | `BaseEntity` / generic repository ile uyumlu; çift üyeliği DB engeller |
+| Enum | `HasConversion<string>()`, `Owner = 1, Member = 2` | DB'de okunaklı, sıraya bağlı değil |
+| Silme | Workspace → Members Cascade, User → Members Restrict | |
+| Kolon sınırları | `Name` 100, `Description` 1500, `Role` 40 | Validator'lar aynı sınırla |
+| FR-008 | Workspace ve Owner üyeliği aynı nesne grafiğinde, tek `AddAsync` + tek `Complete()` | Sahipsiz workspace oluşamaz (tek transaction) |
+| Workspace'lerim | `WorkspaceMembers`'tan başla + `Include("Workspace")`, `IsActive` elle filtrelenir | Rol bilgisi satırda var; generic repository ile yazılabiliyor |
+| Response | `WorkspaceResponse.MyRole` (string) | Angular'da Owner butonları için |
+
+Ertelenen: Owner'ın Member'a yetki vermesi (karar #2, yöneticiye sorulacak); çıkarılan üyenin yeniden eklenmesi
+(soft delete satırı unique index'e takılır — W4/W5'te eski satırı yeniden aktif etme).
 
 ## Her bilgisayarda bir kez yapılacaklar
 
-- `.env` dosyası (`.env.example`'dan kopyala, ASCII şifre) → `docker compose up -d`
-- user-secrets (`backend` klasöründe, `--project src/Linkra.Api`):
-  - `ConnectionStrings:LinkraDb` → `Host=localhost;Port=5432;Database=linkra;Username=linkra;Password=...`
-  - `Jwt:Secret` → en az 32 karakter, ASCII
+- `.env` dosyası (`.env.example`'dan kopyala, ASCII şifre) → `docker compose up -d`.
+  `POSTGRES_PASSWORD`, `appsettings.json`'daki connection string şifresiyle **aynı** olmalı.
+- Eski user-secrets'ı temizle (o bilgisayarda daha önce kurulduysa): `dotnet user-secrets clear --id af0b346a-8d0d-42a0-8781-7b126ead3349`
+  (csproj'da `UserSecretsId` artık olmadığı için `--project` değil `--id` ile).
 - `dotnet tool update --global dotnet-ef --version 10.0.15`
-- `dotnet ef database update --project src/Linkra.Infrastructure --startup-project src/Linkra.Api`
+- Guid geçişinden sonra **bir kez**: `dotnet ef database drop --force ...` ardından `dotnet ef database update ...`
+  (`--project src/Linkra.Infrastructure --startup-project src/Linkra.Api`, terminal `backend` klasöründe).
+- Tarayıcıda eski oturumu temizle (Çıkış yap ya da `localStorage`'daki `linkra.*` anahtarları).
 
 ## Linkra sürüm kararları (OTS'dekinden farklı olanlar)
 
 | Paket | Sürüm | Not |
 |---|---|---|
-| Npgsql.EntityFrameworkCore.PostgreSQL | 10.0.4 | Sürüm yazılmazsa 11.0 gelir, net10'da derlenmez |
+| Npgsql.EntityFrameworkCore.PostgreSQL | 10.0.4 | Sürüm yazılmazsa 11.0 gelir, net10'da derlenmez. Guid anahtarları istemci tarafında UUIDv7 üretir |
 | Microsoft.EntityFrameworkCore.Design + `dotnet-ef` | 10.0.15 | Npgsql 10.0.4 en az EF 10.0.15 istiyor |
 | Microsoft.AspNetCore.Authentication.JwtBearer | 10.0.15 | Api. 11.0 çıktı, sürüm şart |
 | System.IdentityModel.Tokens.Jwt | 8.19.2 | Infrastructure. JwtBearer 10.0.15'in IdentityModel sürümüyle aynı |
@@ -381,10 +438,12 @@ Entity taslağı: `User`, `Workspace`, `WorkspaceMember`, `Project`, `WorkItem` 
 
 ## Açık kalanlar
 
-- Soft delete edilen kayıtlar sorgularda geliyor → ilk silme işleminde (global query filter ya da `IsActive` kontrolü).
+- Soft delete edilen kayıtlar sorgularda geliyor → şimdilik `IsActive` elle filtreleniyor; ilk silme işleminde global query filter değerlendirilecek.
 - `Linkra.Api.http` hâlâ `/weatherforecast` istiyor.
+- `DependencyInjection.cs` satır 20 yorumunda `appsetting.json` yazım hatası.
 - README (kurulum yönergeleri) proje sonunda yazılacak.
-- Yöneticiye sorulacak: karar #2 (yetki kapsamı), #3 (proje kodu benzersizliği), #5 (Kanban'da hangi türler).
+- Yöneticiye sorulacak: karar #2 (yetki kapsamı), #3 (proje kodu benzersizliği), #5 (Kanban'da hangi türler),
+  logout'un sahte token'a da 200 dönmesi (bilinçli; istenirse 400'e çevrilebilir).
 
 ## İpuçları
 
@@ -392,6 +451,8 @@ Entity taslağı: `User`, `Workspace`, `WorkspaceMember`, `Project`, `WorkItem` 
 - Migration'dan sonra DBeaver'da `Tables` üzerinde F5 (yoksa yeni tablo "tanınmıyor" uyarısı verir).
 - DBeaver tarihleri yerel saatle (`+0300`) gösterir; DB'de UTC saklanır.
 - Token'sız olmayan adrese gidilirse 404 değil 401 döner (fallback policy, bilerek).
+- Namespace değişikliğinin DB'ye etkisi "Kontrol" migration'ıyla doğrulanır (`Up()` boşsa `migrations remove`).
+- `dotnet ef` ortam belirtilmezse `Development` kullanır.
 
 ## Linkra'da yaşanan hatalar (tekrarlanmasın)
 
@@ -404,3 +465,9 @@ Entity taslağı: `User`, `Workspace`, `WorkspaceMember`, `Project`, `WorkItem` 
 - `appsettings.json`'da `RefreshTokenExpirationDay` (s eksik) → .NET ayarı bulamayınca hata vermez, sessizce 0 kullanır; refresh token doğduğu an süresi dolmuş üretildi. Yeni ayar ekleyince C# property adıyla JSON anahtarını harf harf karşılaştır.
 - `Refresh` klasörü `Features/Auth/` yerine `Features/` altına açıldı → namespace doğru olduğu için derlendi ama düzen bozuldu. Klasörü açmadan önce hangi klasörün üzerinde sağ tıkladığına bak.
 - `UseAuthentication()` yazılmadı → .NET 7+ kendisi eklediği için çalıştı ama sıra görünmüyordu. Middleware'leri açıkça ve doğru sırada yaz.
+- Yeni dal eski bir commit'ten açıldı (W2 dalda yoktu) → dal açmadan önce `main`'i pull et, dalı güncel `main`'den aç.
+- Dosyalar klasöre taşındı ama namespace eski kaldı → derlendi ama "klasör = namespace" bozuldu. Taşıdıktan sonra Adjust Namespaces.
+- Workspace DTO'ları `Features/Auth` altına kondu → derlendi, ama Workspace kodu Auth namespace'ine bağımlı oldu. DTO, ait olduğu özelliğin klasörüne.
+- Rider namespace refactoring'i kullanılmayan `using`'ler ekledi → gri `using` satırlarını sil.
+- Hata mesajı düzeltilirken `throw new InvalidOperationException()` mesajsız bırakıldı → kontrolün amacı "ne eksik?" sorusunu cevaplamak; mesaj kalmalı.
+- `database drop` sonrası `database update` tamamlanmadı → DBeaver "database does not exist", API 500. Drop'tan sonra update çıktısında `Done.` görülmeli.
