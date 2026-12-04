@@ -2,7 +2,7 @@ using AutoMapper;
 using Linkra.Application.Common.Interfaces;
 using Linkra.Application.Common.Models;
 using Linkra.Application.Features.Auth.Models;
-using Linkra.Application.Features.Auth.Models.Responses.Users;
+using Linkra.Application.Features.Auth.Models.Responses;
 using MediatR;
 
 namespace Linkra.Application.Features.Auth.GetCurrentUser;

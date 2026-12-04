@@ -1,6 +1,6 @@
 using AutoMapper;
-using Linkra.Application.Features.Auth.Models.Requests.Workspaces;
-using Linkra.Application.Features.Auth.Models.Responses.Workspaces;
+using Linkra.Application.Features.Workspaces.Models.Requests;
+using Linkra.Application.Features.Workspaces.Models.Responses;
 using Linkra.Domain.Workspaces;
 
 namespace Linkra.Application.Features.Workspaces;

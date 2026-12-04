@@ -1,9 +1,9 @@
 using Linkra.Application.Common.Models;
-using Linkra.Application.Features.Auth.Models.Requests.Workspaces;
-using Linkra.Application.Features.Auth.Models.Responses.Workspaces;
 using Linkra.Application.Features.Workspaces;
 using Linkra.Application.Features.Workspaces.CreateWorkspace;
 using Linkra.Application.Features.Workspaces.GetMyWorkspaces;
+using Linkra.Application.Features.Workspaces.Models.Requests;
+using Linkra.Application.Features.Workspaces.Models.Responses;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 

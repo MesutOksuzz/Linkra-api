@@ -9,8 +9,8 @@ using Linkra.Application.Features.Auth.GetCurrentUser;
 using Microsoft.AspNetCore.Authorization;
 using Linkra.Application.Features.Auth.Logout;
 using Linkra.Application.Features.Auth.Models;
-using Linkra.Application.Features.Auth.Models.Requests.Users;
-using Linkra.Application.Features.Auth.Models.Responses.Users;
+using Linkra.Application.Features.Auth.Models.Requests;
+using Linkra.Application.Features.Auth.Models.Responses;
 
 
 namespace Linkra.Api.Controllers;

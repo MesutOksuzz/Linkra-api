@@ -1,4 +1,4 @@
-namespace Linkra.Application.Features.Auth.Models.Responses.Users;
+namespace Linkra.Application.Features.Auth.Models.Responses;
 
 public class UserResponse
 {

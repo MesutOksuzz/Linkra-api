@@ -1,4 +1,4 @@
-namespace Linkra.Application.Features.Auth.Models.Requests.Users;
+namespace Linkra.Application.Features.Auth.Models.Requests;
 
 public class RefreshTokenRequest
 {

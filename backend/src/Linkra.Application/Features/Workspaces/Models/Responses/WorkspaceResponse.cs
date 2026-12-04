@@ -1,4 +1,4 @@
-namespace Linkra.Application.Features.Auth.Models.Responses.Workspaces;
+namespace Linkra.Application.Features.Workspaces.Models.Responses;
 
 public class WorkspaceResponse
 {
