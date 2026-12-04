@@ -17,7 +17,7 @@ public static class DependencyInjection   //Extension method yazabilmek için s�
 IConfiguration configuration: Connection string'i okumak için. Program.cs'teki builder.Configuration buraya geliyor. appsettings.json'ı ve user-secrets'ı birlikte okuyor, OTS'deki Configuration ile aynı nesne.
 Dönüş tipi IServiceCollection: Aynı nesneyi geri veriyor. Böylece istersen .AddInfrastructure(...).AddApplication() diye zincirleyebilirsin.*/    
     {
-        var connectionString = configuration.GetConnectionString("LinkraDb");  //ConnectionStrings:LinkraDb anahtarını okur. Önce appsettings.json'a bakar (boş string), sonra user-secrets'a bakar ve onun değeri üste yazılır.
+        var connectionString = configuration.GetConnectionString("LinkraDb");  //ConnectionStrings: LinkraDb anahtarını appsetting.json'dan okur
         if (string.IsNullOrWhiteSpace(connectionString)) //Ev bilgisayarında user-secrets'ı tanımlamayı unutursan, uygulama açılırken ne eksik olduğunu söyleyerek durur. Bu kontrol olmasa, ilk istekte anlaşılmaz bir Npgsql hatası alırdın.
             throw new InvalidOperationException("Connection string 'LinkraDb' bulunamadı. user-secrets ile tanımlayın.");
 
