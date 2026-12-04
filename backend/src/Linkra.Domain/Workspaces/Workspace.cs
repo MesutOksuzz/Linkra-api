@@ -1,6 +1,6 @@
 using Linkra.Domain.Common;
 
-namespace Linkra.Domain.Entities;
+namespace Linkra.Domain.Workspaces;
 
 public class Workspace : BaseEntity
 {

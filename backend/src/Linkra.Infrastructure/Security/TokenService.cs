@@ -2,9 +2,10 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using Linkra.Application.Common.Interfaces;
-using Linkra.Domain.Entities;
+
 using Microsoft.IdentityModel.Tokens;
 using System.Security.Cryptography;
+using Linkra.Domain.Users;
 
 namespace Linkra.Infrastructure.Security;
 

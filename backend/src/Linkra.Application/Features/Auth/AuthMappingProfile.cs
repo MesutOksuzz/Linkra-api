@@ -1,5 +1,5 @@
 using AutoMapper;
-using Linkra.Domain.Entities;
+using Linkra.Domain.Users;
 
 namespace Linkra.Application.Features.Auth;
 

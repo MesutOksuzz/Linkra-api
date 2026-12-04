@@ -1,4 +1,4 @@
-using Linkra.Domain.Entities;
+using Linkra.Domain.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

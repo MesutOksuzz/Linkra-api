@@ -1,7 +1,7 @@
 using Linkra.Domain.Common;
-using Linkra.Domain.Enums;
+using Linkra.Domain.Users;
 
-namespace Linkra.Domain.Entities;
+namespace Linkra.Domain.Workspaces;
 
 public class WorkspaceMember : BaseEntity
 {

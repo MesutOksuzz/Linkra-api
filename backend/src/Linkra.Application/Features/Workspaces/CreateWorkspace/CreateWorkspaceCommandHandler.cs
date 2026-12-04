@@ -1,8 +1,8 @@
 using AutoMapper;
 using Linkra.Application.Common.Interfaces;
 using Linkra.Application.Common.Models;
-using Linkra.Domain.Entities;
-using Linkra.Domain.Enums;
+using Linkra.Domain.Users;
+using Linkra.Domain.Workspaces;
 using MediatR;
 
 namespace Linkra.Application.Features.Workspaces.CreateWorkspace;

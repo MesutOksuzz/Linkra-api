@@ -1,5 +1,5 @@
 using Linkra.Application.Common.Models;
-using Linkra.Domain.Entities;
+using Linkra.Domain.Users;
 using MediatR;
 
 namespace Linkra.Application.Features.Auth.GetCurrentUser;

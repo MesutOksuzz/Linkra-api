@@ -1,5 +1,6 @@
 using AutoMapper;
-using Linkra.Domain.Entities;
+using Linkra.Domain.Users;
+using Linkra.Domain.Workspaces;
 
 namespace Linkra.Application.Features.Workspaces;
 
