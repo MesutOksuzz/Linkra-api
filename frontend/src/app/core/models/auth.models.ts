@@ -15,7 +15,7 @@ export interface RefreshTokenRequest {
 }
 
 export interface UserResponse {
-  id: number;
+  id: string;
   email: string;
   firstName: string;
   lastName: string;

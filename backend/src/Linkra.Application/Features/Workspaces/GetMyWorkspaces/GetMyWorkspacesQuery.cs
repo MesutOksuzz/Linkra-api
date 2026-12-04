@@ -21,7 +21,7 @@ public class GetMyWorkspacesQueryHandler : IRequestHandler<GetMyWorkspacesQuery,
     }
     public async Task<ApiResponse<List<WorkspaceResponse>>> Handle(GetMyWorkspacesQuery request, CancellationToken cancellationToken)
     {
-        if (currentUserService.UserId is not long userId)
+        if (currentUserService.UserId is not Guid userId)
             return new ApiResponse<List<WorkspaceResponse>>("Kullanıcı bilgisi bulunamadı.");
 
         var memberships = await unitOfWork.WorkspaceMemberRepository.GetAllAsync(

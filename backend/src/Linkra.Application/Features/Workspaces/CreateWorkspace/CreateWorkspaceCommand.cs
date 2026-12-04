@@ -23,7 +23,7 @@ public class CreateWorkspaceCommandHandler : IRequestHandler<CreateWorkspaceComm
 
     public async Task<ApiResponse<WorkspaceResponse>> Handle(CreateWorkspaceCommand request, CancellationToken cancellationToken)
     {
-        if (currentUserService.UserId is not long userId)
+        if (currentUserService.UserId is not Guid userId)
             return new ApiResponse<WorkspaceResponse>("Kullanıcı bilgisi bulunamadı.");
 
         var workspace = mapper.Map<Workspace>(request.Request);

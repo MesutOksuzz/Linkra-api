@@ -9,8 +9,7 @@ public abstract class BaseEntityConfiguration<T> : IEntityTypeConfiguration<T> w
     public virtual void Configure(EntityTypeBuilder<T> builder)
     {
         builder.HasKey(x => x.Id);
-        builder.Property(x => x.Id).UseIdentityByDefaultColumn();
-
+        
         builder.Property(x => x.InsertedUser).IsRequired().HasMaxLength(100);
         builder.Property(x => x.InsertedDate).IsRequired();
         builder.Property(x => x.UpdatedUser).HasMaxLength(100);

@@ -21,7 +21,7 @@ namespace Linkra.Application.Features.Auth.GetCurrentUser;
         }
         public async Task<ApiResponse<UserResponse>> Handle(GetCurrentUserQuery request, CancellationToken cancellationToken)
         {
-            if (currentUserService.UserId is not long userId)
+            if (currentUserService.UserId is not Guid userId)
                 return new ApiResponse<UserResponse>("Kullanıcı bilgisi bulunamadı.");
 
             var user = await unitOfWork.UserRepository.GetByIdAsync(userId);
