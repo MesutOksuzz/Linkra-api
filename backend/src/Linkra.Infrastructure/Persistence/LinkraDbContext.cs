@@ -24,7 +24,7 @@ public class LinkraDbContext : DbContext
     
     //Her entity'nin ortak audit alanlarını (InsertedDate, InsertedUser, UpdatedDate, UpdatedUser, IsActive) her handler'da tek tek doldurmayalım diye
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
-    {
+    {  //fluentapi
         var now = DateTime.UtcNow;
         var currentUser = currentUserService.Email ?? "anonymous"; 
 
