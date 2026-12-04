@@ -6,6 +6,8 @@ public interface IUnitOfWork
 {
     IGenericRepository<User> UserRepository { get; }
     IGenericRepository<RefreshToken> RefreshTokenRepository { get; }
+    IGenericRepository<Workspace> WorkspaceRepository { get; }
+    IGenericRepository<WorkspaceMember> WorkspaceMemberRepository { get; }
 
     Task Complete(CancellationToken cancellationToken = default);
 }
