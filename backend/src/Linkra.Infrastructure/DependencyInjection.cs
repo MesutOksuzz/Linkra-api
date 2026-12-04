@@ -19,14 +19,14 @@ Dönüş tipi IServiceCollection: Aynı nesneyi geri veriyor. Böylece istersen 
     {
         var connectionString = configuration.GetConnectionString("LinkraDb");  //ConnectionStrings: LinkraDb anahtarını appsetting.json'dan okur
         if (string.IsNullOrWhiteSpace(connectionString)) 
-            throw new InvalidOperationException();
+            throw new InvalidOperationException("Connection string 'LinkraDb' bulunamadı. appsettings.json'da tanımlayın.");
 
         services.AddDbContext<LinkraDbContext>(options => options.UseNpgsql(connectionString)); //OTS'deki satırın aynısı. Sadece UseSqlServer yerine UseNpgsql var. DbContext'i Scoped olarak kaydeder (profilindeki DI ömürleri notu)
 
         var jwtSettings = configuration.GetSection(JwtSettings.SectionName).Get<JwtSettings>()
                           ?? throw new InvalidOperationException("'Jwt' ayarları bulunamadı.");
         if (Encoding.UTF8.GetByteCount(jwtSettings.Secret) < 32)
-            throw new InvalidOperationException();
+            throw new InvalidOperationException("Jwt:Secret en az 32 karakter olmalı. appsettings.json'da tanımlayın.");
 
         services.AddSingleton(jwtSettings);
         services.AddSingleton<ITokenService, TokenService>();
