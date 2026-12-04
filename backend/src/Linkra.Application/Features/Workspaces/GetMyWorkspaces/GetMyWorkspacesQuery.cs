@@ -1,6 +1,7 @@
 using AutoMapper;
 using Linkra.Application.Common.Interfaces;
 using Linkra.Application.Common.Models;
+using Linkra.Application.Features.Auth.Models.Responses.Workspaces;
 using MediatR;
 
 namespace Linkra.Application.Features.Workspaces.GetMyWorkspaces;

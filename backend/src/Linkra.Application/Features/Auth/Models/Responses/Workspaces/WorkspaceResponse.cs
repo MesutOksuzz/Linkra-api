@@ -1,10 +1,4 @@
-namespace Linkra.Application.Features.Workspaces;
-
-public class CreateWorkspaceRequest
-{
-    public string Name { get; set; } = string.Empty;
-    public string? Description { get; set; }
-}
+namespace Linkra.Application.Features.Auth.Models.Responses.Workspaces;
 
 public class WorkspaceResponse
 {

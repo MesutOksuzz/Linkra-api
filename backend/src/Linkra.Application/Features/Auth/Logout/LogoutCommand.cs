@@ -1,5 +1,6 @@
 using Linkra.Application.Common.Interfaces;
 using Linkra.Application.Common.Models;
+using Linkra.Application.Features.Auth.Models.Requests.Users;
 using MediatR;
 
 namespace Linkra.Application.Features.Auth.Logout;

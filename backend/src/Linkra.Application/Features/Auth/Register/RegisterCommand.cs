@@ -1,6 +1,9 @@
 using AutoMapper;
 using Linkra.Application.Common.Interfaces;
 using Linkra.Application.Common.Models;
+using Linkra.Application.Features.Auth.Models;
+using Linkra.Application.Features.Auth.Models.Requests.Users;
+using Linkra.Application.Features.Auth.Models.Responses.Users;
 using Linkra.Domain.Users;
 using MediatR;
 
