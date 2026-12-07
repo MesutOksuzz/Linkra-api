@@ -1,7 +1,8 @@
 using Linkra.Application.Common.Models;
-using Linkra.Application.Features.Workspaces;
 using Linkra.Application.Features.Workspaces.CreateWorkspace;
 using Linkra.Application.Features.Workspaces.GetMyWorkspaces;
+using Linkra.Application.Features.Workspaces.GetWorkspaceById;
+using Linkra.Application.Features.Workspaces.GetWorkspaceMembers;
 using Linkra.Application.Features.Workspaces.Models.Requests;
 using Linkra.Application.Features.Workspaces.Models.Responses;
 using MediatR;
@@ -31,6 +32,20 @@ public class WorkspacesController : ControllerBase
     public async Task<ActionResult<ApiResponse<List<WorkspaceResponse>>>> GetMine()
     {
         var result = await mediator.Send(new GetMyWorkspacesQuery());
+        return result.Success ? Ok(result) : BadRequest(result);
+    }
+    
+    [HttpGet("{workspaceId:guid}")]
+    public async Task<ActionResult<ApiResponse<WorkspaceDetailResponse>>> GetById([FromRoute] Guid workspaceId)
+    {
+        var result = await mediator.Send(new GetWorkspaceByIdQuery(workspaceId));
+        return result.Success ? Ok(result) : BadRequest(result);
+    }
+
+    [HttpGet("{workspaceId:guid}/members")]
+    public async Task<ActionResult<ApiResponse<List<WorkspaceMemberResponse>>>> GetMembers([FromRoute] Guid workspaceId)
+    {
+        var result = await mediator.Send(new GetWorkspaceMembersQuery(workspaceId));
         return result.Success ? Ok(result) : BadRequest(result);
     }
 }
