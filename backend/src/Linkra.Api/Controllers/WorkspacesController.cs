@@ -7,6 +7,7 @@ using Linkra.Application.Features.Workspaces.GetWorkspaceById;
 using Linkra.Application.Features.Workspaces.GetWorkspaceMembers;
 using Linkra.Application.Features.Workspaces.Models.Requests;
 using Linkra.Application.Features.Workspaces.Models.Responses;
+using Linkra.Application.Features.Workspaces.RemoveWorkspaceMember;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -56,6 +57,13 @@ public class WorkspacesController : ControllerBase
         [FromBody] AddWorkspaceMemberRequest request)
     {
         var result = await mediator.Send(new AddWorkspaceMemberCommand(workspaceId, request));
+        return result.Success ? Ok(result) : BadRequest(result);
+    }
+    
+    [HttpDelete("{workspaceId:guid}/members/{userId:guid}")]
+    public async Task<ActionResult<ApiResponse>> RemoveMember([FromRoute] Guid workspaceId, [FromRoute] Guid userId)
+    {
+        var result = await mediator.Send(new RemoveWorkspaceMemberCommand(workspaceId, userId));
         return result.Success ? Ok(result) : BadRequest(result);
     }
 }

@@ -1,4 +1,4 @@
-namespace Linkra.Application.Features.Auth.Models.Requests;
+namespace Linkra.Application.Features.Workspaces.Models.Requests;
 
 public class AddWorkspaceMemberRequest
 {
