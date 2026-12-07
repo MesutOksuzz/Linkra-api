@@ -47,7 +47,7 @@
     @for (item of items(); track item.id) {
       <div class="workspace-item">
         <div class="workspace-head">
-          <strong>{{ item.name }}</strong>
+          <a class="workspace-name" [routerLink]="['/workspaces', item.id]">{{ item.name }}</a>
           <span class="role" [class.owner]="item.myRole === 'Owner'">{{ item.myRole }}</span>
         </div>
         @if (item.description) {

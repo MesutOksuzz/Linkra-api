@@ -4,10 +4,11 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { WorkspaceResponse } from '../../../core/models/workspace.models';
 import { Workspaces } from '../../../core/services/workspaces';
+import { RouterLink } from '@angular/router';
 import { getErrorMessage } from '../../../core/utils/error-message';
 
 @Component({
-  imports: [DatePipe, ReactiveFormsModule],
+  imports: [DatePipe, ReactiveFormsModule,RouterLink],
   selector: 'app-workspace-list',
   styleUrl: './workspace-list.css',
   templateUrl: './workspace-list.html',

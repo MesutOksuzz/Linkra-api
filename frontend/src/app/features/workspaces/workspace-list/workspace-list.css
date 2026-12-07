@@ -34,6 +34,17 @@
   align-items: center;
   gap: 8px;
 }
+.workspace-name {
+  color: #111827;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.workspace-name:hover {
+  color: #2563eb;
+  text-decoration: underline;
+}
+
 
 .role {
   padding: 2px 8px;
