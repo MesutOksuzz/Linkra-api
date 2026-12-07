@@ -1,0 +1,62 @@
+<h1>Workspace'lerim</h1>
+
+<section class="panel">
+  <h2>Yeni workspace</h2>
+
+  @if (formError()) {
+    <div class="alert alert-error">{{ formError() }}</div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="create()">
+    <div class="form-field">
+      <label for="name">Ad</label>
+      <input id="name" formControlName="name" />
+      @if (form.controls.name.touched && form.controls.name.hasError('required')) {
+        <small class="field-error">Workspace adı zorunludur.</small>
+      }
+      @if (form.controls.name.hasError('maxlength')) {
+        <small class="field-error">Workspace adı en fazla 100 karakter olabilir.</small>
+      }
+    </div>
+
+    <div class="form-field">
+      <label for="description">Açıklama (isteğe bağlı)</label>
+      <textarea id="description" rows="3" formControlName="description"></textarea>
+      @if (form.controls.description.hasError('maxlength')) {
+        <small class="field-error">Açıklama en fazla 1500 karakter olabilir.</small>
+      }
+    </div>
+
+    <button class="btn" type="submit" [disabled]="saving()">
+      {{ saving() ? 'Oluşturuluyor...' : 'Oluştur' }}
+    </button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>Üye olduğum workspace'ler</h2>
+
+  @if (loading()) {
+    <p>Yükleniyor...</p>
+  }
+  @if (errorMessage()) {
+    <div class="alert alert-error">{{ errorMessage() }}</div>
+  }
+
+  @if (!loading() && !errorMessage()) {
+    @for (item of items(); track item.id) {
+      <div class="workspace-item">
+        <div class="workspace-head">
+          <strong>{{ item.name }}</strong>
+          <span class="role" [class.owner]="item.myRole === 'Owner'">{{ item.myRole }}</span>
+        </div>
+        @if (item.description) {
+          <p class="description">{{ item.description }}</p>
+        }
+        <small class="muted">Oluşturulma: {{ item.insertedDate | date: 'dd.MM.yyyy' }}</small>
+      </div>
+    } @empty {
+      <p class="muted">Henüz bir workspace'in yok. Yukarıdan ilkini oluşturabilirsin.</p>
+    }
+  }
+</section>
