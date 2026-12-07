@@ -12,4 +12,11 @@ public class WorkspaceMember : BaseEntity
     public User User { get; set; } = null!;
     
     public WorkspaceRole Role { get; set;}
+    
+    
+    public void Reactivate()
+    {
+        IsActive = true;
+        Role = WorkspaceRole.Member;
+    }
 }

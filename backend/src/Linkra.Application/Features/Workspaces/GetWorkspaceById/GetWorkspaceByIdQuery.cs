@@ -32,7 +32,7 @@ public class GetWorkspaceByIdQueryHandler : IRequestHandler<GetWorkspaceByIdQuer
 
         var membership = await workspaceAccessService.GetActiveMembershipAsync(request.WorkspaceId, userId);
         if (membership == null)
-            return new ApiResponse<WorkspaceDetailResponse>("Workspace bulunamadı");
+            return new ApiResponse<WorkspaceDetailResponse>("Workspace bulunamadı.");
 
         var response = mapper.Map<WorkspaceDetailResponse>(membership);
 

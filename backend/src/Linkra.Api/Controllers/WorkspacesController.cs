@@ -1,4 +1,6 @@
 using Linkra.Application.Common.Models;
+using Linkra.Application.Features.Auth.Models.Requests;
+using Linkra.Application.Features.Workspaces.AddWorkspaceMember;
 using Linkra.Application.Features.Workspaces.CreateWorkspace;
 using Linkra.Application.Features.Workspaces.GetMyWorkspaces;
 using Linkra.Application.Features.Workspaces.GetWorkspaceById;
@@ -46,6 +48,14 @@ public class WorkspacesController : ControllerBase
     public async Task<ActionResult<ApiResponse<List<WorkspaceMemberResponse>>>> GetMembers([FromRoute] Guid workspaceId)
     {
         var result = await mediator.Send(new GetWorkspaceMembersQuery(workspaceId));
+        return result.Success ? Ok(result) : BadRequest(result);
+    }
+    
+    [HttpPost("{workspaceId:guid}/members")]
+    public async Task<ActionResult<ApiResponse<WorkspaceMemberResponse>>> AddMember([FromRoute] Guid workspaceId,
+        [FromBody] AddWorkspaceMemberRequest request)
+    {
+        var result = await mediator.Send(new AddWorkspaceMemberCommand(workspaceId, request));
         return result.Success ? Ok(result) : BadRequest(result);
     }
 }
