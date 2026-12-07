@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Linkra.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(LinkraDbContext))]
-    [Migration("20261204081444_AddWorkspaces")]
-    partial class AddWorkspaces
+    [Migration("20261204144112_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -25,13 +25,11 @@ namespace Linkra.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("Linkra.Domain.Entities.RefreshToken", b =>
+            modelBuilder.Entity("Linkra.Domain.Users.RefreshToken", b =>
                 {
-                    b.Property<long>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+                        .HasColumnType("uuid");
 
                     b.Property<DateTime>("ExpiresAt")
                         .HasColumnType("timestamp with time zone");
@@ -64,8 +62,8 @@ namespace Linkra.Infrastructure.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
-                    b.Property<long>("UserId")
-                        .HasColumnType("bigint");
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
@@ -77,13 +75,11 @@ namespace Linkra.Infrastructure.Persistence.Migrations
                     b.ToTable("RefreshTokens", (string)null);
                 });
 
-            modelBuilder.Entity("Linkra.Domain.Entities.User", b =>
+            modelBuilder.Entity("Linkra.Domain.Users.User", b =>
                 {
-                    b.Property<long>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+                        .HasColumnType("uuid");
 
                     b.Property<string>("Email")
                         .IsRequired()
@@ -136,13 +132,11 @@ namespace Linkra.Infrastructure.Persistence.Migrations
                     b.ToTable("Users", (string)null);
                 });
 
-            modelBuilder.Entity("Linkra.Domain.Entities.Workspace", b =>
+            modelBuilder.Entity("Linkra.Domain.Workspaces.Workspace", b =>
                 {
-                    b.Property<long>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+                        .HasColumnType("uuid");
 
                     b.Property<string>("Description")
                         .HasMaxLength(1500)
@@ -178,13 +172,11 @@ namespace Linkra.Infrastructure.Persistence.Migrations
                     b.ToTable("Workspaces", (string)null);
                 });
 
-            modelBuilder.Entity("Linkra.Domain.Entities.WorkspaceMember", b =>
+            modelBuilder.Entity("Linkra.Domain.Workspaces.WorkspaceMember", b =>
                 {
-                    b.Property<long>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+                        .HasColumnType("uuid");
 
                     b.Property<DateTime>("InsertedDate")
                         .HasColumnType("timestamp with time zone");
@@ -211,11 +203,11 @@ namespace Linkra.Infrastructure.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
-                    b.Property<long>("UserId")
-                        .HasColumnType("bigint");
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
 
-                    b.Property<long>("WorkspaceId")
-                        .HasColumnType("bigint");
+                    b.Property<Guid>("WorkspaceId")
+                        .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
@@ -227,9 +219,9 @@ namespace Linkra.Infrastructure.Persistence.Migrations
                     b.ToTable("WorkspaceMembers", (string)null);
                 });
 
-            modelBuilder.Entity("Linkra.Domain.Entities.RefreshToken", b =>
+            modelBuilder.Entity("Linkra.Domain.Users.RefreshToken", b =>
                 {
-                    b.HasOne("Linkra.Domain.Entities.User", "User")
+                    b.HasOne("Linkra.Domain.Users.User", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -238,15 +230,15 @@ namespace Linkra.Infrastructure.Persistence.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Linkra.Domain.Entities.WorkspaceMember", b =>
+            modelBuilder.Entity("Linkra.Domain.Workspaces.WorkspaceMember", b =>
                 {
-                    b.HasOne("Linkra.Domain.Entities.User", "User")
+                    b.HasOne("Linkra.Domain.Users.User", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Linkra.Domain.Entities.Workspace", "Workspace")
+                    b.HasOne("Linkra.Domain.Workspaces.Workspace", "Workspace")
                         .WithMany("Members")
                         .HasForeignKey("WorkspaceId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -257,7 +249,7 @@ namespace Linkra.Infrastructure.Persistence.Migrations
                     b.Navigation("Workspace");
                 });
 
-            modelBuilder.Entity("Linkra.Domain.Entities.Workspace", b =>
+            modelBuilder.Entity("Linkra.Domain.Workspaces.Workspace", b =>
                 {
                     b.Navigation("Members");
                 });

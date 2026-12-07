@@ -2,7 +2,7 @@
 
 @if (auth.currentUser(); as user) {
   <p>Hoş geldin, {{ user.firstName }}!</p>
-  <p><a routerLink="/profile">Profilini görüntüle</a></p>
+  <p><a routerLink="/workspaces">Workspace'lerine git</a> · <a routerLink="/profile">Profilini görüntüle</a></p>
 } @else {
   <p>Projelerini ve görevlerini tek yerden yönet.</p>
   <p><a routerLink="/register">Kayıt ol</a> ya da <a routerLink="/login">giriş yap</a>.</p>

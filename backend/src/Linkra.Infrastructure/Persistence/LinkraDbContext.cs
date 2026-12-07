@@ -1,7 +1,8 @@
 using Linkra.Domain.Common;
 using Microsoft.EntityFrameworkCore;
-using Linkra.Domain.Entities;
+using Linkra.Domain.Users;
 using Linkra.Application.Common.Interfaces;
+using Linkra.Domain.Workspaces;
 
 namespace Linkra.Infrastructure.Persistence;
 

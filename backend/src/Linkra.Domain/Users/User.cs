@@ -1,6 +1,6 @@
 using Linkra.Domain.Common;
 
-namespace Linkra.Domain.Entities;
+namespace Linkra.Domain.Users;
 
 public class User : BaseEntity
 {

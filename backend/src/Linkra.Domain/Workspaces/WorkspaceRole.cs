@@ -1,4 +1,4 @@
-namespace Linkra.Domain.Enums;
+namespace Linkra.Domain.Workspaces;
 
 public enum WorkspaceRole
 {

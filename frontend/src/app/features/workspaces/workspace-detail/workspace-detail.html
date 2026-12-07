@@ -1,0 +1,91 @@
+<p><a routerLink="/workspaces">&larr; Workspace'lerim</a></p>
+
+@if (loading()) {
+  <p>Yükleniyor...</p>
+}
+@if (errorMessage()) {
+  <div class="alert alert-error">{{ errorMessage() }}</div>
+}
+
+@if (detail(); as d) {
+  <section class="panel">
+    <div class="title-row">
+      <h1>{{ d.name }}</h1>
+      <span class="role" [class.owner]="d.myRole === 'Owner'">{{ d.myRole }}</span>
+    </div>
+    @if (d.description) {
+      <p class="description">{{ d.description }}</p>
+    }
+    <dl class="info">
+      <dt>Üye sayısı</dt>
+      <dd>{{ d.memberCount }}</dd>
+      <dt>Oluşturan</dt>
+      <dd>{{ d.insertedUser }}</dd>
+      <dt>Oluşturulma</dt>
+      <dd>{{ d.insertedDate | date: 'dd.MM.yyyy HH:mm' }}</dd>
+    </dl>
+  </section>
+
+  <section class="panel">
+    <h2>Üyeler</h2>
+
+    @if (memberError()) {
+      <div class="alert alert-error">{{ memberError() }}</div>
+    }
+    @if (memberSuccess()) {
+      <div class="alert alert-success">{{ memberSuccess() }}</div>
+    }
+
+    @if (isOwner()) {
+      <form class="member-form" [formGroup]="memberForm" (ngSubmit)="addMember()">
+        <div class="form-field">
+          <label for="email">Üye ekle (e-posta)</label>
+          <input id="email" type="email" formControlName="email" placeholder="ornek@mail.com" />
+          @if (memberForm.controls.email.touched && memberForm.controls.email.hasError('required')) {
+            <small class="field-error">E-posta zorunludur.</small>
+          }
+          @if (memberForm.controls.email.touched && memberForm.controls.email.hasError('email')) {
+            <small class="field-error">Geçerli bir e-posta adresi girin.</small>
+          }
+        </div>
+        <button class="btn btn-inline" type="submit" [disabled]="adding()">
+          {{ adding() ? 'Ekleniyor...' : 'Ekle' }}
+        </button>
+      </form>
+    }
+
+    <table class="members">
+      <thead>
+      <tr>
+        <th>Ad Soyad</th>
+        <th>E-posta</th>
+        <th>Rol</th>
+        <th>Katılma</th>
+        @if (isOwner()) {
+          <th></th>
+        }
+      </tr>
+      </thead>
+      <tbody>
+        @for (m of members(); track m.userId) {
+          <tr>
+            <td>{{ m.firstName }} {{ m.lastName }}</td>
+            <td>{{ m.email }}</td>
+            <td><span class="role" [class.owner]="m.role === 'Owner'">{{ m.role }}</span></td>
+            <td>{{ m.joinedDate | date: 'dd.MM.yyyy' }}</td>
+            @if (isOwner()) {
+              <td class="actions">
+                @if (m.role !== 'Owner' && m.userId !== currentUserId()) {
+                  <button type="button" class="btn-danger" [disabled]="removingUserId() === m.userId"
+                          (click)="removeMember(m)">
+                    {{ removingUserId() === m.userId ? 'Çıkarılıyor...' : 'Çıkar' }}
+                  </button>
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+}

@@ -16,7 +16,7 @@ public class GenericRepository<TEntity> : IGenericRepository<TEntity> where TEnt
         this.dbContext = dbContext;  
     }
     
-    public async Task<TEntity?> GetByIdAsync(long id, params string[] includes)
+    public async Task<TEntity?> GetByIdAsync(Guid id, params string[] includes)
     {
         var query = ApplyIncludes(dbContext.Set<TEntity>().AsQueryable(), includes);
         return await query.FirstOrDefaultAsync(x => x.Id == id);

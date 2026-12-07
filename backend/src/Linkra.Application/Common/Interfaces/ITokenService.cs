@@ -1,4 +1,4 @@
-using Linkra.Domain.Entities;
+using Linkra.Domain.Users;
 
 namespace Linkra.Application.Common.Interfaces;
 

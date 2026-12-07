@@ -1,5 +1,6 @@
 using Linkra.Application.Common.Interfaces;
-using Linkra.Domain.Entities;
+using Linkra.Domain.Users;
+using Linkra.Domain.Workspaces;
 using Linkra.Infrastructure.Persistence.Repositories;
 
 namespace Linkra.Infrastructure.Persistence;

@@ -1,5 +1,4 @@
 using Linkra.Application.Common.Models;
-using Linkra.Application.Features.Auth;
 using Linkra.Application.Features.Auth.Register;
 using MediatR;
 using Linkra.Application.Features.Auth.Refresh;
@@ -8,6 +7,8 @@ using Linkra.Application.Features.Auth.Login;
 using Linkra.Application.Features.Auth.GetCurrentUser;
 using Microsoft.AspNetCore.Authorization;
 using Linkra.Application.Features.Auth.Logout;
+using Linkra.Application.Features.Auth.Models.Requests;
+using Linkra.Application.Features.Auth.Models.Responses;
 
 
 namespace Linkra.Api.Controllers;

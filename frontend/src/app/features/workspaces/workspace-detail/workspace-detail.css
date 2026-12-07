@@ -1,0 +1,113 @@
+.panel {
+  margin-bottom: 24px;
+  padding: 24px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.panel h2 {
+  margin-top: 0;
+  font-size: 18px;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.title-row h1 {
+  margin: 0;
+}
+
+.description {
+  color: #374151;
+}
+
+.info {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 16px 0 0;
+}
+
+.info dt {
+  font-weight: 600;
+  color: #6b7280;
+}
+
+.info dd {
+  margin: 0;
+}
+
+.role {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e5e7eb;
+  color: #374151;
+  font-size: 12px;
+}
+
+.role.owner {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.member-form {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.member-form .form-field {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+.btn-inline {
+  width: auto;
+  margin-top: 24px;
+  padding: 10px 20px;
+}
+
+.members {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.members th,
+.members td {
+  padding: 10px 8px;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: left;
+}
+
+.members th {
+  color: #6b7280;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.actions {
+  text-align: right;
+}
+
+.btn-danger {
+  padding: 6px 12px;
+  border: 1px solid #fca5a5;
+  border-radius: 6px;
+  background: #fff;
+  color: #b91c1c;
+  cursor: pointer;
+}
+
+.btn-danger:hover {
+  background: #fee2e2;
+}
+
+.btn-danger:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

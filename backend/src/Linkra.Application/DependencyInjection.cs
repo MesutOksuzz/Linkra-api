@@ -1,5 +1,7 @@
 using FluentValidation;
 using Linkra.Application.Common.Behaviors;
+using Linkra.Application.Common.Interfaces;
+using Linkra.Application.Common.Services;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Linkra.Application;
@@ -17,6 +19,7 @@ public static class DependencyInjection
         });
         services.AddAutoMapper(assembly);
         services.AddValidatorsFromAssembly(assembly);
+        services.AddScoped<IWorkspaceAccessService, WorkspaceAccessService>();
 
         return services;
     }
