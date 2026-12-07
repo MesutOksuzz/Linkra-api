@@ -326,18 +326,26 @@ Request/Response DTO'ları Application'da durur (use case'in girdi/çıktısı).
 
 ---
 
-# Linkra — İlerleme ve teknik kararlar (güncelleme: 4 Aralık 2026)
+# Linkra — İlerleme ve teknik kararlar (güncelleme: 7 Aralık 2026)
 
 ## Nerede kaldık
 
 - Altyapı: 4 katmanlı solution, Docker Compose (Postgres 17), EF Core + Npgsql, tek migration `InitialCreate` (Guid sonrası sıfırlandı).
 - **FR-001…005 tamam** (backend + Angular): `POST /api/Auth/register`, `login`, `refresh`, `logout` (`[AllowAnonymous]`), `GET /api/Auth/me`.
   Angular: login/register/profil, token saklama, interceptor (401'de tek refresh), `authGuard` / `guestGuard`.
-- **3.2 Workspace:** W1 (entity + migration) ve W2 (`POST /api/Workspaces` oluştur, `GET /api/Workspaces` Workspace'lerim) tamam.
-- **Mentör revizeleri tamam** (dal `mo-3.0-refactor-standardization`): appsettings, Domain özellik klasörleri,
-  Command+Handler tek dosya, Guid Id, DTO'lar `Models/Requests|Responses`. `main`'e alınması bekleniyor.
-- **Sıradaki:** W3 erişim kuralı (üye olmayan workspace'i göremez) + `GET /api/Workspaces/{id}` + üye listesi (FR-010).
-  Sonra W4 e-postayla üye ekle (FR-009), W5 üye çıkar (FR-011), W6 Angular ekranları.
+- **3.2 Workspace yönetimi (FR-006…011) tamam** (backend + Angular, test edildi):
+  | Uç | İş |
+  |---|---|
+  | `POST /api/Workspaces` | Oluştur, oluşturan Owner (W2) |
+  | `GET /api/Workspaces` | Workspace'lerim (W2) |
+  | `GET /api/Workspaces/{workspaceId:guid}` | Detay + `myRole` + `memberCount` (W3) |
+  | `GET /api/Workspaces/{workspaceId:guid}/members` | Üye listesi, Owner önce (W3) |
+  | `POST /api/Workspaces/{workspaceId:guid}/members` | E-postayla üye ekle, sadece Owner (W4) |
+  | `DELETE /api/Workspaces/{workspaceId:guid}/members/{userId:guid}` | Üye çıkar, sadece Owner (W5) |
+
+  Angular: `/workspaces` (liste + oluşturma formu), `/workspaces/:id` (detay, üyeler, Owner için ekle/çıkar), menüde "Workspace'lerim" (W6).
+- **Dal:** Mentör revizeleri ve W3–W6 `mo-3.0-refactor-standardization` dalında. `main` hâlâ W2'de (`83ef924`); dalın `main`'e alınması bekleniyor (merge ya da PR).
+- **Sıradaki:** dalı `main`'e almak, sonra 3.3 Proje yönetimi (FR-012…).
 - Dokümantasyon: `docs/diyagramlar/` (UC-01…05 draw.io + PNG) `ortam1` dalında.
 
 ## Kod standardı (mentör revizeleri, 4 Aralık 2026)
@@ -393,7 +401,7 @@ Linkra.Application/Features/<Özellik>/
 - **Logout idempotent:** eski, iptal edilmiş ya da sahte token ile de 200 döner (RFC 7009). Sebep: istenen son durum zaten sağlanmış;
   hata dönmek endpoint'i "token geçerli mi?" test aracına çevirir. Asıl kontrol: logout sonrası refresh 400 döner (test edildi).
 
-## Workspace kararları (W1–W2)
+## Workspace kararları (W1–W6)
 
 | Konu | Karar | Neden |
 |---|---|---|
@@ -406,9 +414,28 @@ Linkra.Application/Features/<Özellik>/
 | FR-008 | Workspace ve Owner üyeliği aynı nesne grafiğinde, tek `AddAsync` + tek `Complete()` | Sahipsiz workspace oluşamaz (tek transaction) |
 | Workspace'lerim | `WorkspaceMembers`'tan başla + `Include("Workspace")`, `IsActive` elle filtrelenir | Rol bilgisi satırda var; generic repository ile yazılabiliyor |
 | Response | `WorkspaceResponse.MyRole` (string) | Angular'da Owner butonları için |
+| Erişim kuralı (W3) | `IWorkspaceAccessService.GetActiveMembershipAsync(workspaceId, userId)` → aktif üyelik ya da `null`. Arayüz `Application/Common/Interfaces`, uygulama `Application/Common/Services` (sadece `IUnitOfWork` kullanıyor, altyapıya bağımlı değil), `AddApplication()` içinde Scoped | Kural tek yerde; dönen üyelik Owner kontrolünde de kullanılıyor (`membership.Role`). Pipeline behavior reddedildi (her `ApiResponse<T>` için hata üretmek reflection ister) |
+| Üye olmayan | "Workspace bulunamadı." + 400; workspace yok / üye değil / çıkarılmış — **birebir aynı mesaj** | Workspace'in varlığı sızmaz. 403 sızdırır; 404 için `ApiResponse`'a durum kodu gerekirdi |
+| Kontrol sırası (W4/W5) | token → üyelik (W3 kuralı) → Owner → iş kuralları | Owner kontrolü önce gelseydi üye olmayana workspace'in varlığını söylerdi |
+| Route | `{workspaceId:guid}` kısıtı; geçersiz Id → 404 "İstenen adres bulunamadı.", `Guid.Empty` → "Workspace bulunamadı." | Validator gerekmiyor. Swagger, Guid olmayan değeri istemci tarafında engelliyor |
+| Route'tan gelen Id | `record XCommand(Guid WorkspaceId, XRequest Request)`; request DTO'da Id yok | "Request = Command" fikri rafa kaldırıldı: route Id'si için `[JsonIgnore]` (HTTP detayı Application'a sızar) ve controller'da elle atama gerekirdi |
+| Response'lar | `WorkspaceDetailResponse` (detay: `MemberCount`, `InsertedUser`), `WorkspaceMemberResponse` (`UserId`, ad, e-posta, rol, `JoinedDate` = üyelik `InsertedDate`) | Liste ve detay ayrı sınıf (I ilkesi). Silme ucu `UserId` ile çalıştığı için `UserId` |
+| Üye ekleme (W4) | E-posta `Trim().ToLowerInvariant()`; aktif kullanıcı aranır; zaten aktif üyeyse hata | Davet sistemi yok (karar #7) |
+| Çıkarılan üyeyi geri ekleme (W4) | Eski satır bulunur (`IsActive` filtresi **yok**), `WorkspaceMember.Reactivate()` → `IsActive = true`, `Role = Member`; takip edilen entity, `Update` yok | Unique index'e takılmaz, kişi başına tek satır, `UpdatedUser/Date` kimin geri eklediğini tutar. Partial unique index ve hard delete reddedildi |
+| Üye çıkarma (W5) | Owner kendini çıkaramaz; hedef aktif üye olmalı; `Delete()` → override soft delete'e çevirir; `IRequest<ApiResponse>`, 200 | Sahipsiz workspace oluşmaz. Zaten çıkarılmışı tekrar çıkarmak 400 "Üye bulunamadı." (logout'tan farklı: Owner üye listesini zaten görüyor, sızacak bilgi yok) |
 
-Ertelenen: Owner'ın Member'a yetki vermesi (karar #2, yöneticiye sorulacak); çıkarılan üyenin yeniden eklenmesi
-(soft delete satırı unique index'e takılır — W4/W5'te eski satırı yeniden aktif etme).
+Ertelenen: Owner'ın Member'a yetki vermesi (karar #2, yöneticiye sorulacak).
+
+## Angular kararları (W6)
+
+- Yapı: `core/models/<özellik>.models.ts` (backend DTO'larının camelCase karşılığı; Guid ve tarih `string`), `core/services/<özellik>.ts`
+  (`@Service()`, controller'ın aynası; token'ı interceptor ekler), `features/<özellik>/<sayfa>/` (CLI: `npx ng generate component ...`, testler `skipTests`).
+- Bileşenler **standalone** (Angular 19+ varsayılanı, `standalone: true` yazılmaz). Durum signal'lerle: `signal`, `computed`, `update` ile **yeni** dizi/nesne (`[...list, x]`, `{ ...d, memberCount: … }`).
+- Sayfa açılırken veri constructor'da çekilir; iki istek `forkJoin` ile paralel. Ekle/çıkar sonrası liste yerinde güncellenir (API'den yeniden çekilmez).
+- Owner'a özel form/düğmeler `computed(() => detail()?.myRole === 'Owner')` ile **sadece görüntü**; asıl kontrol backend'de.
+- Route Id'si `route.snapshot.paramMap.get('id')`; `'**'` rotası her zaman en sonda. `[routerLink]="['/workspaces', item.id]"`.
+- Form sınırları backend validator'larıyla aynı (100 / 1500 / e-posta 100). Silmeden önce `confirm()`.
+- `.panel` ve `.role` stilleri liste ve detay bileşenlerinde tekrar ediyor; üçüncü kullanımda `styles.css`'e taşınacak.
 
 ## Her bilgisayarda bir kez yapılacaklar
 
@@ -420,6 +447,17 @@ Ertelenen: Owner'ın Member'a yetki vermesi (karar #2, yöneticiye sorulacak); �
 - Guid geçişinden sonra **bir kez**: `dotnet ef database drop --force ...` ardından `dotnet ef database update ...`
   (`--project src/Linkra.Infrastructure --startup-project src/Linkra.Api`, terminal `backend` klasöründe).
 - Tarayıcıda eski oturumu temizle (Çıkış yap ya da `localStorage`'daki `linkra.*` anahtarları).
+- Angular: `frontend` klasöründe `npm install` (bir kez), sonra `npm start` → `http://localhost:4200` (API açık olmalı; proxy `/api` → `:5259`).
+
+### Ev bilgisayarı kurulumunda yaşananlar (5 Aralık 2026)
+
+- **Docker Desktop:** "Virtual Machine Platform" hatası → kurulumda **All-users installation** (ya da yönetici PowerShell'de `wsl --install`) + yeniden başlat.
+  Sanallaştırma kapalıysa (Görev Yöneticisi → Performans → CPU → Sanallaştırma) BIOS'tan açılır:
+  ASUS PRIME A320M-K + Ryzen 3 2200G → açılışta **Del** → **F7** (Advanced Mode) → Advanced → CPU Configuration → **SVM Mode: Enabled** → F10.
+- **5432 çakışması:** Windows'a kurulu PostgreSQL servisi de 5432'yi dinliyordu → `password authentication failed`.
+  Teşhis: `netstat -ano | findstr :5432` (iki PID) + `tasklist /FI "PID eq ..."`. Çözüm: `services.msc` → `postgresql-x64-…` → Durdur, Başlangıç türü **El ile**.
+- **IDE:** Proje yanlışlıkla **IntelliJ IDEA**'da açılmıştı ("Unlock Ultimate" düğmesi; ▶ yok, `.slnx` metin gibi açılıyor). .NET için **Rider**; `backend/Linkra.slnx` **Open** ile açılmalı (klasör olarak değil).
+- Klonladıktan sonra çalışılan dala (`mo-3.0-refactor-standardization`) geçilmeli; `main` geride.
 
 ## Linkra sürüm kararları (OTS'dekinden farklı olanlar)
 
@@ -440,10 +478,14 @@ Ertelenen: Owner'ın Member'a yetki vermesi (karar #2, yöneticiye sorulacak); �
 
 - Soft delete edilen kayıtlar sorgularda geliyor → şimdilik `IsActive` elle filtreleniyor; ilk silme işleminde global query filter değerlendirilecek.
 - `Linkra.Api.http` hâlâ `/weatherforecast` istiyor.
-- `DependencyInjection.cs` satır 20 yorumunda `appsetting.json` yazım hatası.
+- `DependencyInjection.cs` satır 20 yorumunda `appsetting.json` yazım hatası; `LinkraDbContext.SaveChangesAsync` başındaki `//fluentapi` yorumu yanlış (burası Fluent API değil, audit override'ı).
+- Yeniden eklenen üyenin `JoinedDate`'i ilk katılma tarihini gösteriyor (`InsertedDate` değişmiyor). Gerekirse `WorkspaceMember.JoinedDate` kolonu + migration.
+- Üye detay sayısı için üyeler listeye çekilip sayılıyor; gerekirse repository'ye `CountAsync(predicate)`.
+- Rider'ın Angular eklentisi Angular 22'yi tanımıyor: "Only standalone components can use imports", "… is not declared in any Angular module", "Unresolved pipe date" (sadece IDE uyarısı; `ng build` temiz). Çözüm: Rider'ı güncelle, gerekirse File → Invalidate Caches. `standalone: true` **eklenmeyecek**.
 - README (kurulum yönergeleri) proje sonunda yazılacak.
 - Yöneticiye sorulacak: karar #2 (yetki kapsamı), #3 (proje kodu benzersizliği), #5 (Kanban'da hangi türler),
-  logout'un sahte token'a da 200 dönmesi (bilinçli; istenirse 400'e çevrilebilir).
+  logout'un sahte token'a da 200 dönmesi (bilinçli; istenirse 400'e çevrilebilir),
+  üye eklemede "bu e-postayla kullanıcı bulunamadı" mesajının Owner'a e-postanın kayıtlı olup olmadığını söylemesi (FR-009 gereği bilinçli taviz).
 
 ## İpuçları
 
@@ -453,6 +495,12 @@ Ertelenen: Owner'ın Member'a yetki vermesi (karar #2, yöneticiye sorulacak); �
 - Token'sız olmayan adrese gidilirse 404 değil 401 döner (fallback policy, bilerek).
 - Namespace değişikliğinin DB'ye etkisi "Kontrol" migration'ıyla doğrulanır (`Up()` boşsa `migrations remove`).
 - `dotnet ef` ortam belirtilmezse `Development` kullanır.
+- Swagger: gerçek cevap **Server response → Response body**'de; altındaki **Example Value** sadece şablon (`"string"`). İsteğin gittiği adres **Request URL** satırında.
+  Liste (`GET /api/Workspaces`) ile detay (`GET /api/Workspaces/{workspaceId}`, Id kutusu olan) ayrı satırlar.
+- Swagger'da kullanıcı değiştirirken **Authorize → Logout** → yeni token → **Authorize**; emin olmak için `GET /api/Auth/me`. İkinci kullanıcı için gizli pencere.
+- Swagger `string($uuid)` parametresinde Guid olmayan değeri göndermez. Sunucuyu denemek için PowerShell'de `curl.exe -i -H "Authorization: Bearer TOKEN" http://localhost:5259/...` (`curl` değil `curl.exe`).
+- SQL örneklerindeki `WORKSPACE_ID`, `B_USER_ID` gibi büyük harfli değerler **yer tutucu**; gerçek Guid tek tırnak içinde yazılır (`"Kolon"` çift tırnak, `'değer'` tek tırnak).
+- Rider'daki yeşil "Typo" uyarıları İngilizce yazım denetimi (Settings → Editor → Natural Languages → Türkçe ekle).
 
 ## Linkra'da yaşanan hatalar (tekrarlanmasın)
 
@@ -471,3 +519,8 @@ Ertelenen: Owner'ın Member'a yetki vermesi (karar #2, yöneticiye sorulacak); �
 - Rider namespace refactoring'i kullanılmayan `using`'ler ekledi → gri `using` satırlarını sil.
 - Hata mesajı düzeltilirken `throw new InvalidOperationException()` mesajsız bırakıldı → kontrolün amacı "ne eksik?" sorusunu cevaplamak; mesaj kalmalı.
 - `database drop` sonrası `database update` tamamlanmadı → DBeaver "database does not exist", API 500. Drop'tan sonra update çıktısında `Done.` görülmeli.
+- **Yeni dosyalar commit'e girmedi** (W3: 5 dosya "Unversioned Files" grubunda işaretsiz kaldı) → GitHub'daki hali derlenmedi. Commit penceresinde Unversioned Files'ı kontrol et; push öncesi `git status`'ta `Untracked` `.cs`/`.ts` kalmamalı.
+- `AddWorkspaceMemberRequest` yine `Features/Auth/Models/Requests` altına açıldı (ikinci kez) → yeni DTO'yu açarken sağ tıklanan klasörün **özelliğine** (`Workspaces`) bak.
+- Aynı durum için iki uçta farklı mesaj (`"Workspace bulunamadı"` / `"…bulunamadı."`) → "aynı cevap" kuralında metinler birebir aynı olmalı.
+- Swagger testinde 200 görüldü ama istek yanlış uca (liste) gitmişti ve `myRole: "string"` Example Value'dan okunmuştu → Response body ve Request URL'ye bak.
+- W6a'nın menü linki adımı (`app.html`) atlanmıştı → adım listesindeki her dosyanın değişiklikler listesinde olduğunu kontrol et.
