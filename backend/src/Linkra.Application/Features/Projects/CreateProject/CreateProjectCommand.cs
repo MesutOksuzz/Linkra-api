@@ -41,10 +41,10 @@ public class CreateProjectCommandHandler : IRequestHandler<CreateProjectCommand,
         if (membership.Role != WorkspaceRole.Owner)
             return new ApiResponse<ProjectResponse>("Bu işlem için yetkiniz yok.");
 
-        var code = request.Request.Code.Trim().ToUpperInvariant();
+        var code = ProjectCode.Normalize(request.Request.Code);
 
         if (await unitOfWork.ProjectRepository.AnyAsync(x => x.WorkspaceId == request.WorkspaceId && x.Code == code))
-            return new ApiResponse<ProjectResponse>("Bu proje kodu bu workspace'te zatenn kullanılıyor.");
+            return new ApiResponse<ProjectResponse>("Bu proje kodu bu workspace'te zaten kullanılıyor.");
         
         var project = mapper.Map<Project>(request.Request);
         project.WorkspaceId = request.WorkspaceId;
