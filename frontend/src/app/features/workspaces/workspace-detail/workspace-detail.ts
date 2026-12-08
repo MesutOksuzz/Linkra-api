@@ -4,10 +4,13 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
+import { ProjectResponse } from '../../../core/models/project.models';
 import { WorkspaceDetailResponse, WorkspaceMemberResponse } from '../../../core/models/workspace.models';
 import { Auth } from '../../../core/services/auth';
+import { Projects } from '../../../core/services/projects';
 import { Workspaces } from '../../../core/services/workspaces';
 import { getErrorMessage } from '../../../core/utils/error-message';
+import { PROJECT_CODE_PATTERN } from '../../../core/utils/project-code';
 
 @Component({
   imports: [DatePipe, ReactiveFormsModule, RouterLink],
@@ -20,6 +23,7 @@ export class WorkspaceDetail {
   private readonly route = inject(ActivatedRoute);
   private readonly workspaces = inject(Workspaces);
   private readonly auth = inject(Auth);
+  private readonly projectsService = inject(Projects);
 
   private readonly workspaceId = this.route.snapshot.paramMap.get('id')!;
 
@@ -27,6 +31,7 @@ export class WorkspaceDetail {
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly detail = signal<WorkspaceDetailResponse | null>(null);
   protected readonly members = signal<WorkspaceMemberResponse[]>([]);
+  protected readonly projects = signal<ProjectResponse[]>([]);
 
   protected readonly isOwner = computed(() => this.detail()?.myRole === 'Owner');
   protected readonly currentUserId = computed(() => this.auth.currentUser()?.id ?? null);
@@ -40,14 +45,25 @@ export class WorkspaceDetail {
     email: ['', [Validators.required, Validators.email, Validators.maxLength(100)]],
   });
 
+  protected readonly creatingProject = signal(false);
+  protected readonly projectError = signal<string | null>(null);
+
+  protected readonly projectForm = this.fb.nonNullable.group({
+    name: ['', [Validators.required, Validators.maxLength(100)]],
+    code: ['', [Validators.required, Validators.pattern(PROJECT_CODE_PATTERN)]],
+    description: ['', [Validators.maxLength(1500)]],
+  });
+
   constructor() {
     forkJoin({
       detail: this.workspaces.getById(this.workspaceId),
       members: this.workspaces.getMembers(this.workspaceId),
+      projects: this.projectsService.getByWorkspace(this.workspaceId),
     }).subscribe({
-      next: ({ detail, members }) => {
+      next: ({ detail, members, projects }) => {
         this.detail.set(detail.response ?? null);
         this.members.set(members.response ?? []);
+        this.projects.set(projects.response ?? []);
         this.loading.set(false);
       },
       error: (error: HttpErrorResponse) => {
@@ -102,6 +118,31 @@ export class WorkspaceDetail {
       error: (error: HttpErrorResponse) => {
         this.memberError.set(getErrorMessage(error));
         this.removingUserId.set(null);
+      },
+    });
+  }
+
+  protected createProject(): void {
+    if (this.projectForm.invalid) {
+      this.projectForm.markAllAsTouched();
+      return;
+    }
+
+    this.creatingProject.set(true);
+    this.projectError.set(null);
+
+    const { name, code, description } = this.projectForm.getRawValue();
+
+    this.projectsService.create(this.workspaceId, { name, code, description: description || null }).subscribe({
+      next: (result) => {
+        const created = result.response!;
+        this.projects.update((list) => [...list, created].sort((a, b) => a.name.localeCompare(b.name, 'tr')));
+        this.projectForm.reset();
+        this.creatingProject.set(false);
+      },
+      error: (error: HttpErrorResponse) => {
+        this.projectError.set(getErrorMessage(error));
+        this.creatingProject.set(false);
       },
     });
   }

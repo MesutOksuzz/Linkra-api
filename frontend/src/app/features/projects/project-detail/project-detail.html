@@ -1,0 +1,100 @@
+@if (loading()) {
+  <p>Yükleniyor...</p>
+}
+@if (errorMessage()) {
+  <p><a routerLink="/workspaces">&larr; Workspace'lerim</a></p>
+  <div class="alert alert-error">{{ errorMessage() }}</div>
+}
+
+@if (project(); as p) {
+  <p class="breadcrumb">
+    <a routerLink="/workspaces">Workspace'lerim</a>
+    <span>›</span>
+    <a [routerLink]="['/workspaces', p.workspaceId]">{{ p.workspaceName }}</a>
+    <span>›</span>
+    <span>{{ p.name }}</span>
+  </p>
+
+  @if (successMessage()) {
+    <div class="alert alert-success">{{ successMessage() }}</div>
+  }
+
+  <section class="panel">
+    @if (!editing()) {
+      <div class="title-row">
+        <span class="code-badge">{{ p.code }}</span>
+        <h1>{{ p.name }}</h1>
+        @if (isOwner()) {
+          <button type="button" class="btn btn-inline edit-button" (click)="startEdit()">Düzenle</button>
+        }
+      </div>
+
+      @if (p.description) {
+        <p class="description">{{ p.description }}</p>
+      } @else {
+        <p class="muted">Açıklama yok.</p>
+      }
+
+      <dl class="info">
+        <dt>Workspace</dt>
+        <dd>{{ p.workspaceName }}</dd>
+        <dt>Rolüm</dt>
+        <dd><span class="role" [class.owner]="p.myRole === 'Owner'">{{ p.myRole }}</span></dd>
+        <dt>Oluşturan</dt>
+        <dd>{{ p.insertedUser }}</dd>
+        <dt>Oluşturulma</dt>
+        <dd>{{ p.insertedDate | date: 'dd.MM.yyyy HH:mm' }}</dd>
+        @if (p.updatedDate) {
+          <dt>Son güncelleme</dt>
+          <dd>{{ p.updatedDate | date: 'dd.MM.yyyy HH:mm' }}</dd>
+        }
+      </dl>
+    } @else {
+      <h2>Projeyi düzenle</h2>
+
+      @if (formError()) {
+        <div class="alert alert-error">{{ formError() }}</div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="save()">
+        <div class="form-field">
+          <label for="name">Proje adı</label>
+          <input id="name" formControlName="name" />
+          @if (form.controls.name.touched && form.controls.name.hasError('required')) {
+            <small class="field-error">Proje adı zorunludur.</small>
+          }
+          @if (form.controls.name.hasError('maxlength')) {
+            <small class="field-error">Proje adı en fazla 100 karakter olabilir.</small>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="code">Kod</label>
+          <input id="code" formControlName="code" />
+          @if (form.controls.code.touched && form.controls.code.hasError('required')) {
+            <small class="field-error">Proje kodu zorunludur.</small>
+          }
+          @if (form.controls.code.touched && form.controls.code.hasError('pattern')) {
+            <small class="field-error">Harfle başlamalı, sadece harf/rakam, 2-10 karakter.</small>
+          }
+          <small class="muted">Kod değişince görev kodlarının ön eki de değişir (ör. LNK-12 → WEB-12).</small>
+        </div>
+
+        <div class="form-field">
+          <label for="description">Açıklama</label>
+          <textarea id="description" rows="4" formControlName="description"></textarea>
+          @if (form.controls.description.hasError('maxlength')) {
+            <small class="field-error">Açıklama en fazla 1500 karakter olabilir.</small>
+          }
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-inline" type="submit" [disabled]="saving()">
+            {{ saving() ? 'Kaydediliyor...' : 'Kaydet' }}
+          </button>
+          <button class="btn-secondary" type="button" (click)="cancelEdit()" [disabled]="saving()">Vazgeç</button>
+        </div>
+      </form>
+    }
+  </section>
+}
