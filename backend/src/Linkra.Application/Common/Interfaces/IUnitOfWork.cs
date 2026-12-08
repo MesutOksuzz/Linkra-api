@@ -1,3 +1,4 @@
+using Linkra.Domain.Projects;
 using Linkra.Domain.Users;
 using Linkra.Domain.Workspaces;
 
@@ -9,6 +10,7 @@ public interface IUnitOfWork
     IGenericRepository<RefreshToken> RefreshTokenRepository { get; }
     IGenericRepository<Workspace> WorkspaceRepository { get; }
     IGenericRepository<WorkspaceMember> WorkspaceMemberRepository { get; }
+    IGenericRepository<Project> ProjectRepository { get; }
 
     Task Complete(CancellationToken cancellationToken = default);
 }
