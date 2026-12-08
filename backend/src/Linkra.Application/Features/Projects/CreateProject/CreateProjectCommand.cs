@@ -44,7 +44,7 @@ public class CreateProjectCommandHandler : IRequestHandler<CreateProjectCommand,
         var code = request.Request.Code.Trim().ToUpperInvariant();
 
         if (await unitOfWork.ProjectRepository.AnyAsync(x => x.WorkspaceId == request.WorkspaceId && x.Code == code))
-            return new ApiResponse<ProjectResponse>("Bu proje kodu bu workspace'te kullanılıyor.");
+            return new ApiResponse<ProjectResponse>("Bu proje kodu bu workspace'te zatenn kullanılıyor.");
         
         var project = mapper.Map<Project>(request.Request);
         project.WorkspaceId = request.WorkspaceId;

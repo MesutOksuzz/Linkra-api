@@ -1,4 +1,3 @@
-using AutoMapper;
 using Linkra.Application.Common.Models;
 using Linkra.Application.Features.Projects.CreateProject;
 using Linkra.Application.Features.Projects.GetWorkspaceProjects;
@@ -22,7 +21,7 @@ public class ProjectsController : ControllerBase
 
     [HttpPost("Workspaces/{workspaceId:guid}/projects")]
     public async Task<ActionResult<ApiResponse<ProjectResponse>>> Create([FromRoute] Guid workspaceId,
-        [FromRoute] CreateProjectRequest request)
+        [FromBody] CreateProjectRequest request)
     {
         var result = await mediator.Send(new CreateProjectCommand(workspaceId, request));
         return result.Success ? Ok(result) : BadRequest(result);

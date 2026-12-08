@@ -5,7 +5,7 @@ namespace Linkra.Application.Features.Projects.CreateProject;
 
 public class CreateProjectCommandValidator : AbstractValidator<CreateProjectCommand>
 {
-    private static readonly Regex CodePatter = new("^[A-Za-z][A-Za-z0-9]{1,9}$");
+    private static readonly Regex CodePattern = new("^[A-Za-z][A-Za-z0-9]{1,9}$");
 
     public CreateProjectCommandValidator()
     {
@@ -17,7 +17,7 @@ public class CreateProjectCommandValidator : AbstractValidator<CreateProjectComm
         
         RuleFor(x => x.Request.Code)
             .NotEmpty().WithMessage("Proje kodu zorunludur.")
-            .Must(code => CodePatter.IsMatch(code.Trim()))
+            .Must(code => CodePattern.IsMatch(code.Trim()))
             .WithMessage("Proje kodu harfle başlamalı, sadece harf ve rakam içermeli, 2-10 karakter olmalıdır.");
         
         RuleFor(x => x.Request.Description)
