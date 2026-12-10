@@ -1,4 +1,5 @@
 using Linkra.Application.Common.Interfaces;
+using Linkra.Domain.Projects;
 using Linkra.Domain.Users;
 using Linkra.Domain.Workspaces;
 using Linkra.Infrastructure.Persistence.Repositories;
@@ -12,6 +13,7 @@ public class UnitOfWork : IUnitOfWork
     private IGenericRepository<User>? userRepository;
     private IGenericRepository<Workspace>? workspaceRepository;
     private IGenericRepository<WorkspaceMember>? workspaceMemberRepository;
+    private IGenericRepository<Project>? projectRepository;
 
     public UnitOfWork(LinkraDbContext dbContext)
     {
@@ -26,6 +28,8 @@ public class UnitOfWork : IUnitOfWork
     public IGenericRepository<WorkspaceMember> WorkspaceMemberRepository =>
         workspaceMemberRepository ??= new GenericRepository<WorkspaceMember>(dbContext);
 
+    public IGenericRepository<Project> ProjectRepository =>
+        projectRepository ??= new GenericRepository<Project>(dbContext);
     //??= şu demek: "alan boşsa oluştur ve ata, doluysa var olanı döndür."
 
     public async Task Complete(CancellationToken cancellationToken = default)

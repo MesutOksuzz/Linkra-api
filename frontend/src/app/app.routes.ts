@@ -5,6 +5,7 @@ import { Login } from './features/auth/login/login';
 import { Register } from './features/auth/register/register';
 import { Home } from './features/home/home';
 import { Profile } from './features/profile/profile';
+import { ProjectDetail } from './features/projects/project-detail/project-detail';
 import { WorkspaceDetail } from './features/workspaces/workspace-detail/workspace-detail';
 import { WorkspaceList } from './features/workspaces/workspace-list/workspace-list';
 
@@ -15,5 +16,6 @@ export const routes: Routes = [
   { path: 'profile', component: Profile, canActivate: [authGuard] },
   { path: 'workspaces', component: WorkspaceList, canActivate: [authGuard] },
   { path: 'workspaces/:id', component: WorkspaceDetail, canActivate: [authGuard] },
+  { path: 'projects/:id', component: ProjectDetail, canActivate: [authGuard] },
   { path: '**', redirectTo: '' },
 ];

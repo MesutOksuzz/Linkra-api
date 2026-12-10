@@ -9,6 +9,66 @@
 
 @if (detail(); as d) {
   <section class="panel">
+    <h2>Projeler</h2>
+
+    @if (isOwner()) {
+      @if (projectError()) {
+        <div class="alert alert-error">{{ projectError() }}</div>
+      }
+
+      <form class="project-form" [formGroup]="projectForm" (ngSubmit)="createProject()">
+        <div class="project-form-row">
+          <div class="form-field">
+            <label for="projectName">Proje adı</label>
+            <input id="projectName" formControlName="name" />
+            @if (projectForm.controls.name.touched && projectForm.controls.name.hasError('required')) {
+              <small class="field-error">Proje adı zorunludur.</small>
+            }
+            @if (projectForm.controls.name.hasError('maxlength')) {
+              <small class="field-error">Proje adı en fazla 100 karakter olabilir.</small>
+            }
+          </div>
+
+          <div class="form-field code-field">
+            <label for="projectCode">Kod</label>
+            <input id="projectCode" formControlName="code" placeholder="LNK" />
+            @if (projectForm.controls.code.touched && projectForm.controls.code.hasError('required')) {
+              <small class="field-error">Proje kodu zorunludur.</small>
+            }
+            @if (projectForm.controls.code.touched && projectForm.controls.code.hasError('pattern')) {
+              <small class="field-error">Harfle başlamalı, sadece harf/rakam, 2-10 karakter.</small>
+            }
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="projectDescription">Açıklama (isteğe bağlı)</label>
+          <textarea id="projectDescription" rows="2" formControlName="description"></textarea>
+          @if (projectForm.controls.description.hasError('maxlength')) {
+            <small class="field-error">Açıklama en fazla 1500 karakter olabilir.</small>
+          }
+        </div>
+
+        <button class="btn btn-inline" type="submit" [disabled]="creatingProject()">
+          {{ creatingProject() ? 'Oluşturuluyor...' : 'Proje oluştur' }}
+        </button>
+      </form>
+    }
+
+    @for (p of projects(); track p.id) {
+      <div class="project-item">
+        <span class="code-badge">{{ p.code }}</span>
+        <a class="project-name" [routerLink]="['/projects', p.id]">{{ p.name }}</a>
+        @if (p.description) {
+          <span class="muted project-description">{{ p.description }}</span>
+        }
+      </div>
+    } @empty {
+      <p class="muted">Bu workspace'te henüz proje yok.</p>
+    }
+  </section>
+
+  <section class="panel">
     <div class="title-row">
       <h1>{{ d.name }}</h1>
       <span class="role" [class.owner]="d.myRole === 'Owner'">{{ d.myRole }}</span>

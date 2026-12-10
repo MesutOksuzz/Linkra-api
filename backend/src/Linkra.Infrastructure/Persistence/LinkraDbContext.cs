@@ -2,6 +2,7 @@ using Linkra.Domain.Common;
 using Microsoft.EntityFrameworkCore;
 using Linkra.Domain.Users;
 using Linkra.Application.Common.Interfaces;
+using Linkra.Domain.Projects;
 using Linkra.Domain.Workspaces;
 
 namespace Linkra.Infrastructure.Persistence;
@@ -18,6 +19,7 @@ public class LinkraDbContext : DbContext
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<Workspace> Workspaces => Set<Workspace>();
     public DbSet<WorkspaceMember> WorkspaceMembers => Set<WorkspaceMember>();
+    public DbSet<Project> Projects => Set<Project>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

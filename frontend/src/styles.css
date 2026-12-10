@@ -86,3 +86,57 @@ body {
   margin-top: 16px;
   text-align: center;
 }
+
+.panel {
+  margin-bottom: 24px;
+  padding: 24px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.panel h2 {
+  margin-top: 0;
+  font-size: 18px;
+}
+
+.form-field textarea {
+  padding: 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 14px;
+  resize: vertical;
+}
+
+.role {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e5e7eb;
+  color: #374151;
+  font-size: 12px;
+}
+
+.role.owner {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.code-badge {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #f3f4f6;
+  color: #374151;
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.muted {
+  color: #6b7280;
+}
+
+.btn-inline {
+  width: auto;
+  padding: 10px 20px;
+}
